@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const generated = join(root, "src-tauri", "gen", "android");
@@ -59,6 +59,49 @@ patch("app/src/main/res/values/ic_launcher_background.xml", "#FFFFFF", "#AD5039"
 
 const requested = process.argv.slice(2);
 if (!requested.includes("--init-only")) {
-  const args = requested.length ? requested : ["--debug", "--target", "aarch64"];
-  tauri("android", "build", "--apk", "--ci", ...args);
+  const defaultArgs = ["--debug", "--target", "aarch64"];
+  const args = requested.length ? requested : defaultArgs;
+  if (process.platform !== "win32" || args.join(" ") !== defaultArgs.join(" ")) {
+    tauri("android", "build", "--apk", "--ci", ...args);
+  } else {
+    let stderr = "";
+    const code = await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [cli, "android", "build", "--apk", "--ci", ...args], {
+        cwd: root, env, stdio: ["inherit", "inherit", "pipe"],
+      });
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk) => {
+        process.stderr.write(chunk);
+        stderr = (stderr + chunk).slice(-16000);
+      });
+      child.on("error", reject);
+      child.on("close", resolve);
+    });
+    if (code !== 0) {
+      if (!stderr.includes("Creation symbolic link is not allowed for this system")) process.exit(code ?? 1);
+      packageArm64Debug();
+    }
+  }
+}
+
+function packageArm64Debug() {
+  const abi = join(generated, "app", "src", "main", "jniLibs", "arm64-v8a");
+  const library = join("aarch64-linux-android", "debug", "libwdownloader_lib.so");
+  const target = env.CARGO_TARGET_DIR ? resolve(root, "src-tauri", env.CARGO_TARGET_DIR) : join(root, "src-tauri", "target");
+  const destination = join(abi, "libwdownloader_lib.so");
+  mkdirSync(abi, { recursive: true });
+  copyFileSync(join(target, library), destination);
+  if (env.NDK_HOME) {
+    const strip = join(env.NDK_HOME, "toolchains", "llvm", "prebuilt", "windows-x86_64", "bin", "llvm-strip.exe");
+    if (existsSync(strip)) spawnSync(strip, ["--strip-debug", destination], { stdio: "inherit" });
+  }
+
+  console.log("Packaging the compiled ARM64 library by copying it into Gradle.");
+  const result = spawnSync(env.ComSpec || "cmd.exe", [
+    "/d", "/c", "gradlew.bat", "--console=plain", ":app:assembleArm64Debug",
+    "-x", ":app:rustBuildArm64Debug", "-PabiList=arm64-v8a", "-ParchList=arm64", "-PtargetList=aarch64",
+  ], { cwd: generated, env, stdio: "inherit" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+  console.log("APK directory:", join(generated, "app", "build", "outputs", "apk", "arm64", "debug"));
 }
