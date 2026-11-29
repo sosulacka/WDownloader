@@ -52,6 +52,8 @@ type Props = {
   clip: ClipRange | null;
   setClip: (clip: ClipRange | null) => void;
   desktop: boolean;
+  mobile: boolean;
+  dragging: boolean;
   adding: boolean;
   onChooseFolder: () => void;
   onDownload: () => void;
@@ -95,10 +97,10 @@ export default function DownloadPanel(props: Props) {
   const sponsorHint = clip ? "SponsorBlock доступен при сохранении целиком." : sponsorHints[props.sponsorStatus];
 
   return (
-    <section className="card download-panel" aria-label={t("Новая загрузка")}>
+    <section className="card download-panel" data-has-media={video ? "" : undefined} aria-label={t("Новая загрузка")}>
       <form
         onSubmit={props.onAnalyze}
-        className={`url-form ${loading ? "busy" : ""}`}
+        className={`url-form ${props.dragging ? "is-dragging" : ""}`}
       >
         <div className="url-input">
           <Link size={19} />
@@ -134,21 +136,17 @@ export default function DownloadPanel(props: Props) {
         </div>
         <button
           type="submit"
-          className="button primary analyze-button"
+          className={`button ${video ? "ghost" : "primary"} analyze-button`}
+          title={!props.url.trim() ? t("Сначала вставьте ссылку") : undefined}
           disabled={loading || !props.url.trim() || props.installing}
         >
-          {loading ? (
-            <>
-              <LoaderCircle className="spin" size={17} />
-              {t("Анализируем")}</>
-          ) : (
-            <>
-              {t("Открыть")}
-            </>
-          )}
+          {t(loading ? "Анализируем" : "Открыть")}
         </button>
       </form>
-      {!video && !loading && <p className="platforms">YouTube, VK Видео, Twitch, TikTok, SoundCloud</p>}
+      {!video && !loading && <div className="platforms">
+        <p>{t(props.mobile ? "Вставьте ссылку или поделитесь ей из другого приложения" : "Вставьте ссылку или перетащите её сюда")}</p>
+        {["YouTube", "VK Видео", "Twitch", "TikTok", "SoundCloud"].map((platform) => <span key={platform}>{t(platform)}</span>)}
+      </div>}
 
       {props.error && (
         <div className="inline-error" role="alert">
@@ -157,7 +155,7 @@ export default function DownloadPanel(props: Props) {
             <span>{t(props.error)}</span>
             {props.desktop && props.url.trim() && (
               <div className="inline-error-actions">
-                {/YouTube.*(?:не бот|вход|sign in|not a bot)/i.test(props.error) && (
+                {!props.mobile && /YouTube.*(?:не бот|вход|sign in|not a bot)/i.test(props.error) && (
                   <button type="button" className="button primary small" onClick={props.onLogin}>
                     {t("Войти в YouTube")}
                   </button>
@@ -182,11 +180,11 @@ export default function DownloadPanel(props: Props) {
       )}
 
       {loading && (
-        <div className="video-card loading" aria-hidden="true">
-          <div className="skeleton thumbnail-skeleton" />
+        <div className="video-card loading" role="status">
+          <div className="skeleton thumbnail-skeleton" aria-hidden="true" />
           <div className="video-card-body">
-            <div className="skeleton text-skeleton" />
-            <div className="skeleton text-skeleton short" />
+            <div className="skeleton text-skeleton" aria-hidden="true" />
+            <div className="skeleton text-skeleton short" aria-hidden="true" />
             <p>{t("Загружаем данные о файле…")}</p>
           </div>
         </div>
@@ -327,6 +325,9 @@ export default function DownloadPanel(props: Props) {
             </div>
           </div>
 
+          {(video.platform === "YouTube" || props.kind === "audio" || video.thumbnail || video.subtitles.length > 0) && (
+            <details className="download-extras" key={video.url}>
+              <summary>{t("Дополнительно")}</summary>
           {(video.platform === "YouTube" || props.kind === "audio") && (
             <fieldset className="processing-options">
               <legend>{t("Обработка")}</legend>
@@ -355,16 +356,38 @@ export default function DownloadPanel(props: Props) {
             </fieldset>
           )}
 
+          {(video.thumbnail || video.subtitles.length > 0) && (
+            <div className="extra-files" aria-label={t("Дополнительные файлы")}>
+              {video.thumbnail && <div className="extra-row">
+                <button type="button" className="button ghost small" disabled={props.savingExtra} onClick={() => props.onSaveExtra(coverFormat as ExtraFormat)}>{t("Сохранить обложку")}</button>
+                <select aria-label={t("Формат обложки")} value={coverFormat} onChange={(event) => setCoverFormat(event.target.value)}>
+                  <option value="jpg">JPG</option><option value="webp">WebP</option>
+                </select>
+              </div>}
+              {video.subtitles.length > 0 && <div className="extra-row">
+                <button type="button" className="button ghost small" disabled={props.savingExtra} onClick={() => props.onSaveExtra(subtitleFormat as ExtraFormat, language)}>{t("Скачать субтитры")}</button>
+                <select aria-label={t("Язык субтитров")} value={language} onChange={(event) => setSubtitleLanguage(event.target.value)}>
+                  {video.subtitles.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
+                </select>
+                <select aria-label={t("Формат субтитров")} value={subtitleFormat} onChange={(event) => setSubtitleFormat(event.target.value)}>
+                  <option value="srt">SRT</option><option value="txt">TXT</option>
+                </select>
+              </div>}
+              {props.savingExtra && <span className="extra-progress" role="status"><LoaderCircle className="spin" size={14} />{t("Сохраняем…")}</span>}
+            </div>
+          )}
+            </details>
+          )}
           <div className="download-footer">
             <button
               onClick={props.onChooseFolder}
               className="folder-path"
-              title={prefs.folder || t("Выбрать папку")}
+              title={props.mobile ? t("Папка загрузок") : prefs.folder || t("Выбрать папку")}
             >
               <Folder size={16} />
               <span className="folder-path-label">{t("Сохранить в")}</span>
               <span className="folder-path-value">
-                {prefs.folder
+                {props.mobile ? t("Загрузки / Wdownloader") : prefs.folder
                   ? cleanPath(prefs.folder)
                   : props.desktop
                     ? t("Определяем папку…")
@@ -386,26 +409,6 @@ export default function DownloadPanel(props: Props) {
               <span className="button-format">{formatName(format)}</span>
             </button>
           </div>
-          {(video.thumbnail || video.subtitles.length > 0) && (
-            <div className="extra-files" aria-label={t("Дополнительные файлы")}>
-              {video.thumbnail && <div className="extra-row">
-                <button type="button" className="button ghost small" disabled={props.savingExtra} onClick={() => props.onSaveExtra(coverFormat as ExtraFormat)}>{t("Сохранить обложку")}</button>
-                <select aria-label={t("Формат обложки")} value={coverFormat} onChange={(event) => setCoverFormat(event.target.value)}>
-                  <option value="jpg">JPG</option><option value="webp">WebP</option>
-                </select>
-              </div>}
-              {video.subtitles.length > 0 && <div className="extra-row">
-                <button type="button" className="button ghost small" disabled={props.savingExtra} onClick={() => props.onSaveExtra(subtitleFormat as ExtraFormat, language)}>{t("Скачать субтитры")}</button>
-                <select aria-label={t("Язык субтитров")} value={language} onChange={(event) => setSubtitleLanguage(event.target.value)}>
-                  {video.subtitles.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
-                </select>
-                <select aria-label={t("Формат субтитров")} value={subtitleFormat} onChange={(event) => setSubtitleFormat(event.target.value)}>
-                  <option value="srt">SRT</option><option value="txt">TXT</option>
-                </select>
-              </div>}
-              {props.savingExtra && <span className="extra-progress" role="status"><LoaderCircle className="spin" size={14} />{t("Сохраняем…")}</span>}
-            </div>
-          )}
         </>
       )}
     </section>

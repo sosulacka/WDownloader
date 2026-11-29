@@ -3,5 +3,5 @@ export default function Logo({ size = 28 }: { size?: number }) {
 }
 
 export function Wordmark() {
-  return <span className="wordmark">DOWNLOADER</span>;
+  return <span className="wordmark">Wdownloader</span>;
 }

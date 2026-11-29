@@ -21,3 +21,4 @@ installer/gen/schemas/
 cookies.txt
 *.cookies.txt
 youtube-cookies.txt
+src-tauri/gen/android/

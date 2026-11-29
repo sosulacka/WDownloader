@@ -1,11 +1,11 @@
 export function installDemo(options = {}) {
-  if (!new URL(location.href).searchParams.has("demo")) return;
+  if (window.__TAURI_INTERNALS__ || !new URL(location.href).searchParams.has("demo")) return;
   const { theme = "dark", scale = 100, language = "ru", scenario = "empty", motion = true } = options;
   localStorage.setItem("wd-language", language);
   localStorage.setItem("wd-appearance", JSON.stringify({ theme, scale, motion }));
   localStorage.setItem("wd-setup-theme", theme);
   if (options.consent !== false) {
-    localStorage.setItem("wd-legal-accepted", options.revision || "2026-11-28");
+    localStorage.setItem("wd-legal-accepted", options.revision || "2026-11-29");
   }
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -62,6 +62,7 @@ export function installDemo(options = {}) {
       case "youtube_session_status": return false;
       case "get_jobs": return jobs;
       case "clear_history": jobs = jobs.filter(({ status }) => statuses.slice(0, 3).includes(status)); return;
+      case "remove_jobs": jobs = jobs.filter(({ id, status }) => !args.ids.includes(id) || statuses.slice(0, 3).includes(status)); return;
       case "ensure_dependencies": {
         for (const progress of [null, 48, 100]) {
           emit("install-progress", { tool: "yt-dlp", stage: "downloading", progress, downloaded: progress || 0, total: progress === null ? null : 100 });

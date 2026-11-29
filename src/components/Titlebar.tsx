@@ -7,7 +7,7 @@ import { Minus, X } from "./icons";
 export default function Titlebar() {
   const [maximized, setMaximized] = useState(false);
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauri() || document.documentElement.dataset.platform === "android") return;
     let disposed = false;
     let unlisten: (() => void) | undefined;
     const window = getCurrentWindow();

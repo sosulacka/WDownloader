@@ -41,7 +41,7 @@ export default function ToolchainBanner({
   onRetry,
   onCheck,
 }: Props) {
-  const [manual, setManual] = useState(true);
+  const [manual, setManual] = useState(false);
   const [copied, setCopied] = useState(false);
   const [linkError, setLinkError] = useState("");
   if (!pending && !error) return null;
@@ -96,10 +96,10 @@ export default function ToolchainBanner({
       </div>
       {pending && (
         <>
-          <div className="install-track">
+          <div className="install-track" role="progressbar" aria-label={t("Установка компонентов")} aria-valuenow={progress?.progress ?? undefined}>
             <i
               className={progress?.progress == null ? "indeterminate" : ""}
-              style={{ width: `${progress?.progress ?? 35}%` }}
+              style={progress?.progress == null ? undefined : { width: `${progress.progress}%` }}
             />
           </div>
           <span className="install-detail">
@@ -141,7 +141,7 @@ export default function ToolchainBanner({
                     <div>
                       <strong>{tool}</strong>
                       <span>{files}</span>
-                      <small>github.com/{project}/releases/latest</small>
+                      <a href={`https://github.com/${project}/releases/latest`} onClick={(event) => { event.preventDefault(); void openPage(tool); }}>github.com/{project}/releases/latest</a>
                     </div>
                     <button
                       className="text-button"
@@ -156,7 +156,8 @@ export default function ToolchainBanner({
                 <code>{t(error.folder)}</code>
                 <button
                   className="icon-button"
-                  aria-label={t("Скопировать путь папки")}
+                  aria-label={t(copied ? "Скопировано" : "Скопировать путь папки")}
+                  data-tooltip={t(copied ? "Скопировано" : "Скопировать путь папки")}
                   onClick={() => {
                     void navigator.clipboard
                       .writeText(error.folder)

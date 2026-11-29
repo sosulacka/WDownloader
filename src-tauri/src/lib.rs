@@ -13,6 +13,8 @@ use tokio::{
     process::Command,
     sync::{watch, Semaphore},
 };
+#[cfg(target_os = "android")]
+mod android;
 mod render;
 use render::{audio_filter, render_media};
 mod extras;
@@ -43,6 +45,8 @@ struct DownloadRequest {
     quality: String,
     folder: String,
     metadata: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    thumbnail: Option<String>,
     #[serde(default)]
     clip: Option<ClipRange>,
     #[serde(default)]
@@ -113,9 +117,17 @@ fn command(path: impl AsRef<std::ffi::OsStr>) -> Command {
     cmd.kill_on_drop(true).stdin(Stdio::null());
     #[cfg(windows)]
     cmd.creation_flags(0x08000000);
+    #[cfg(target_os = "android")]
+    android::prepare_command(&mut cmd);
     cmd
 }
 
+#[cfg(target_os = "android")]
+fn locate(_app: &tauri::AppHandle, name: &str) -> Option<PathBuf> {
+    android::locate(name)
+}
+
+#[cfg(not(target_os = "android"))]
 fn locate(app: &tauri::AppHandle, name: &str) -> Option<PathBuf> {
     let executable = format!("{name}{}", std::env::consts::EXE_SUFFIX);
     let mut dirs = Vec::new();
@@ -138,9 +150,11 @@ fn ytdlp(
     app: &tauri::AppHandle,
     url: &str,
 ) -> Result<(Command, Option<youtube_session::SessionFile>), String> {
-    let path = locate(app, "yt-dlp")
-        .ok_or("Не найден yt-dlp. Повторите установку компонентов в настройках приложения.")?;
-    let mut cmd = command(path);
+    #[cfg(not(target_os = "android"))]
+    let mut cmd = command(locate(app, "yt-dlp")
+        .ok_or("Не найден yt-dlp. Повторите установку компонентов в настройках приложения.")?);
+    #[cfg(target_os = "android")]
+    let mut cmd = android::extractor_command()?;
     cmd.args([
         "--ignore-config",
         "--no-playlist",
@@ -167,7 +181,7 @@ fn ytdlp(
         cmd.arg("--js-runtimes")
             .arg(format!("deno:{}", path.display()));
     }
-    let session = if is_youtube(url) {
+    let session = if !cfg!(target_os = "android") && is_youtube(url) {
         youtube_session::prepare(app)?
     } else {
         None
@@ -178,6 +192,12 @@ fn ytdlp(
     Ok((cmd, session))
 }
 
+#[cfg(target_os = "android")]
+fn default_folder(app: &tauri::AppHandle) -> PathBuf {
+    app.path().app_cache_dir().expect("Android cache directory").join("downloads")
+}
+
+#[cfg(not(target_os = "android"))]
 fn default_folder(app: &tauri::AppHandle) -> PathBuf {
     app.path()
         .download_dir()
@@ -186,13 +206,19 @@ fn default_folder(app: &tauri::AppHandle) -> PathBuf {
 }
 
 #[tauri::command]
-fn check_dependencies(app: tauri::AppHandle) -> Dependencies {
+async fn check_dependencies(app: tauri::AppHandle) -> Result<Dependencies, String> {
+    #[cfg(target_os = "android")]
+    android::init(app.clone()).await?;
+    Ok(dependencies(app))
+}
+
+fn dependencies(app: tauri::AppHandle) -> Dependencies {
     let show = |n| locate(&app, n).map(|p| p.to_string_lossy().into_owned());
     Dependencies {
         yt_dlp: show("yt-dlp"),
         ffmpeg: show("ffmpeg"),
         ffprobe: show("ffprobe"),
-        deno: show("deno"),
+        deno: show(if cfg!(target_os = "android") { "quickjs" } else { "deno" }),
         folder: default_folder(&app).to_string_lossy().into_owned(),
         tools_folder: app
             .path()
@@ -217,7 +243,11 @@ fn error_message(stderr: &[u8], url: &str) -> String {
             || lower.contains("confirm you're not a bot")
             || lower.contains("confirm you’re not a bot"))
     {
-        return "YouTube просит подтвердить, что вы не бот. Войдите в YouTube или импортируйте сессию в настройках.".into();
+        return if cfg!(target_os = "android") {
+            "YouTube требует входа. Откройте ссылку в браузере."
+        } else {
+            "YouTube просит подтвердить, что вы не бот. Войдите в YouTube или импортируйте сессию в настройках."
+        }.into();
     }
     if let Some(message) = ytdlp_transport::connection_message(&text) {
         return message.into();
@@ -464,7 +494,14 @@ fn start_download(
     state: tauri::State<'_, Arc<DownloadState>>,
     mut request: DownloadRequest,
 ) -> Result<Job, String> {
+    #[cfg(target_os = "android")]
+    { request.folder = default_folder(&app).to_string_lossy().into_owned(); }
     validate_request(&mut request)?;
+    request.thumbnail = request.thumbnail.filter(|value| {
+        value.len() <= 2048 && url::Url::parse(value).is_ok_and(|url| {
+            url.scheme() == "https" && url.username().is_empty() && url.password().is_none()
+        })
+    });
     if locate(&app, "ffmpeg").is_none() {
         return Err(
             "Нужен FFmpeg для объединения и конвертации. Выполните npm run setup:tools.".into(),
@@ -654,14 +691,15 @@ async fn download_worker(
         info.as_ref(),
         &job.request.kind,
     )?);
+    let handle = app.clone();
     let file = tauri::async_runtime::spawn_blocking(move || {
         let _staging = staging;
-        extras::save_unique(&final_media, &target)
+        extras::save_result(&handle, &final_media, &target).map(|(path, _)| path)
     })
     .await
     .map_err(|e| e.to_string())??;
     publish(app, state, id, |j| {
-        j.file = Some(file.to_string_lossy().into_owned());
+        j.file = Some(file);
         j.status = "completed".into();
         j.progress = 100.0;
         j.speed = None;
@@ -805,7 +843,9 @@ fn kill_tree(pid: u32) {
             .stderr(Stdio::null())
             .status();
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "android")]
+    android::kill_group(pid);
+    #[cfg(not(any(windows, target_os = "android")))]
     let _ = pid;
 }
 
@@ -826,6 +866,26 @@ fn clear_history(state: tauri::State<'_, Arc<DownloadState>>) {
     }
 }
 
+#[tauri::command]
+fn remove_jobs(state: tauri::State<'_, Arc<DownloadState>>, ids: Vec<String>) -> Result<(), String> {
+    let mut jobs = state.jobs.lock().unwrap();
+    let mut remaining = jobs.clone();
+    remaining.retain(|id, job| {
+        !ids.contains(id) || matches!(job.status.as_str(), "queued" | "downloading" | "processing")
+    });
+    let json = serde_json::to_vec(&remaining).map_err(|error| error.to_string())?;
+    std::fs::write(&state.history, json).map_err(|error| error.to_string())?;
+    *jobs = remaining;
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn open_folder(app: tauri::AppHandle) -> Result<(), String> {
+    android::open_downloads(&app)
+}
+
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn open_folder(
     app: tauri::AppHandle,
@@ -860,9 +920,12 @@ fn open_folder(
     Ok(())
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(android::plugin());
+    let app = builder
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -894,10 +957,17 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             check_dependencies,
+            #[cfg(target_os = "android")]
+            android::take_shared_link,
+            #[cfg(target_os = "android")]
+            android::read_clipboard,
+            #[cfg(target_os = "android")]
+            android::write_clipboard,
             youtube_session::youtube_session_connected,
             youtube_session::import_youtube_session,
             youtube_session::clear_youtube_session,
             youtube_session::open_youtube_session_help,
+            #[cfg(not(target_os = "android"))]
             youtube_login::youtube_login,
             youtube_login::open_in_browser,
             ytdlp_update::update_ytdlp,
@@ -908,6 +978,7 @@ pub fn run() {
             start_download,
             cancel_download,
             clear_history,
+            remove_jobs,
             open_folder,
             preview::prepare_preview,
             installer::ensure_dependencies,
@@ -971,6 +1042,7 @@ mod tests {
             quality: "1080".into(),
             folder: String::new(),
             metadata: true,
+            thumbnail: None,
             clip: None,
             sponsor_block: false,
             normalize_audio: false,

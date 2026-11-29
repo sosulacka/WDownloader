@@ -2,6 +2,7 @@
 // Логика повторяет src/lib/appearance.ts.
 (function () {
   var root = document.documentElement;
+  if (/Android/i.test(navigator.userAgent)) root.dataset.platform = "android";
   var theme = "dark";
   try {
     var saved = JSON.parse(localStorage.getItem("wd-appearance") || "null") || {};

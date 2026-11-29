@@ -6,6 +6,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import Titlebar from "./Titlebar";
+import Logo, { Wordmark } from "./Logo";
 import Sidebar from "./Sidebar";
 import LanguageSwitch from "./LanguageSwitch";
 import LegalDocuments from "./LegalDocuments";
@@ -17,14 +18,8 @@ import ToolchainBanner, {
   type InstallFailure,
   type InstallProgress,
 } from "./ToolchainBanner";
-import {
-  Check,
-  CircleAlert,
-  IconContext,
-  Moon,
-  Sun,
-  X,
-} from "./icons";
+import { IconContext, Info, Moon, Sun } from "./icons";
+import { ToastStack, Tooltip } from "./Feedback";
 import {
   appearanceKey,
   applyAppearance,
@@ -104,11 +99,13 @@ export default function App() {
 
 function Workspace() {
   useLanguage();
+  const mobile = document.documentElement.dataset.platform === "android";
   const [page, setPage] = useState<Page>("downloads");
   const [prefs, setPrefs] = useState<Prefs>(defaultPrefs);
   const [appearance, setAppearance] = useState<Appearance>(defaultAppearance);
   const [prefersDark, setPrefersDark] = useState(true);
   const [desktop, setDesktop] = useState(false);
+  const [preparingMobile, setPreparingMobile] = useState(false);
   const [deps, setDeps] = useState<Dependencies | null>(null);
   const [installing, setInstalling] = useState(false);
   const [installProgress, setInstallProgress] =
@@ -116,6 +113,7 @@ function Workspace() {
   const [installError, setInstallError] = useState<InstallFailure | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [url, setUrl] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [quality, setQuality] = useState("best");
   const [loading, setLoading] = useState(false);
@@ -125,8 +123,7 @@ function Workspace() {
   const [sponsorSegments, setSponsorSegments] = useState<SponsorSegment[]>([]);
   const [sponsorStatus, setSponsorStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState("");
-  const [toast, setToast] = useState<Toast | null>(null);
-  const [toastLeaving, setToastLeaving] = useState(false);
+  const [toasts, setToasts] = useState<Toast[]>([]);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [checking, setChecking] = useState(false);
@@ -154,9 +151,11 @@ function Workspace() {
   const kind = video && !video.hasVideo ? "audio" : video && !video.hasAudio ? "video" : prefs.kind;
   const dark = resolveTheme(appearance.theme, prefersDark) === "dark";
 
+  const dismissToast = useCallback((id: number) => setToasts((previous) => previous.filter((item) => item.id !== id)), []);
+
   function notify(text: string, tone: Toast["tone"] = "info") {
-    setToastLeaving(false);
-    setToast({ id: ++toastCounter.current, text, tone });
+    const toast = { id: ++toastCounter.current, text, tone };
+    setToasts((previous) => [...previous.slice(-2), toast]);
   }
 
   useEffect(() => {
@@ -208,19 +207,17 @@ function Workspace() {
           stopInstall();
           return;
         }
+        if (mobile) setPreparingMobile(true);
         const dependencies = await invoke<Dependencies>("check_dependencies");
         if (disposed) return;
         setDeps(dependencies);
-        if (
-          !dependencies.ytDlp ||
-          !dependencies.ffmpeg ||
-          !dependencies.ffprobe ||
-          !dependencies.deno
-        )
-          void runInstaller();
-        else
-          void updateYtdlp(false);
-        setPrefs((p) => ({ ...p, folder: p.folder || dependencies.folder }));
+        if (!mobile) {
+          if (!dependencies.ytDlp || !dependencies.ffmpeg || !dependencies.ffprobe || !dependencies.deno)
+            void runInstaller();
+          else
+            void updateYtdlp(false);
+        }
+        setPrefs((p) => ({ ...p, folder: mobile ? dependencies.folder : p.folder || dependencies.folder }));
         const history = await invoke<Job[]>("get_jobs");
         if (disposed) return;
         setJobs((previous) => {
@@ -230,6 +227,8 @@ function Workspace() {
         });
       } catch (e) {
         if (!disposed) setError(errorText(e));
+      } finally {
+        if (mobile && !disposed) setPreparingMobile(false);
       }
     })();
     return () => {
@@ -261,7 +260,7 @@ function Workspace() {
     if (!loaded) return;
     const root = document.documentElement;
     const zoom = appearance.scale / 100;
-    if (!desktop) {
+    if (!desktop || mobile) {
       root.style.setProperty("--browser-zoom", String(zoom));
       return;
     }
@@ -271,16 +270,7 @@ function Workspace() {
       () => { if (current) root.style.setProperty("--browser-zoom", String(zoom)); },
     );
     return () => { current = false; };
-  }, [appearance.scale, desktop, loaded]);
-  useEffect(() => {
-    if (!toast) return;
-    const leave = setTimeout(() => setToastLeaving(true), 4000);
-    const clear = setTimeout(() => setToast(null), 4250);
-    return () => {
-      clearTimeout(leave);
-      clearTimeout(clear);
-    };
-  }, [toast]);
+  }, [appearance.scale, desktop, loaded, mobile]);
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (document.querySelector('[aria-modal="true"]')) return;
@@ -311,6 +301,26 @@ function Workspace() {
     });
     return () => { current = false; };
   }, [sponsorBlock, video]);
+
+  useEffect(() => {
+    if (!mobile || !desktop) return;
+    let active = true;
+    const acceptLink = async () => {
+      try {
+        const shared = await invoke<string | null>("take_shared_link");
+        if (active && shared) { navigate("downloads"); changeUrl(shared); }
+      } catch { /* Следующий вход повторит проверку. */ }
+    };
+    const visible = () => { if (document.visibilityState === "visible") void acceptLink(); };
+    window.addEventListener("focus", visible);
+    document.addEventListener("visibilitychange", visible);
+    void acceptLink();
+    return () => {
+      active = false;
+      window.removeEventListener("focus", visible);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [mobile, desktop]);
 
   function changeAppearance(next: Appearance, from?: HTMLElement | null) {
     const before = resolveTheme(appearance.theme, prefersDark);
@@ -386,14 +396,16 @@ function Workspace() {
   }
   async function paste() {
     try {
-      changeUrl(await navigator.clipboard.readText());
+      const text = mobile && desktop ? await invoke<string>("read_clipboard") : await navigator.clipboard.readText();
+      if (text) changeUrl(text);
       urlRef.current?.focus();
     } catch {
-      notify(t("Нажмите Ctrl+V в поле ссылки."));
+      notify(t(mobile ? "Вставьте ссылку через меню поля." : "Нажмите Ctrl+V в поле ссылки."));
       urlRef.current?.focus();
     }
   }
   async function chooseFolder() {
+    if (mobile && desktop) { await action("open_folder"); return; }
     if (!desktop) {
       notify(t("Выбор папки доступен в настольном приложении."));
       return;
@@ -413,7 +425,7 @@ function Workspace() {
   async function addDownload(request?: Request) {
     if (downloadBusy.current || (!video && !request)) return;
     if (!ready) {
-      setError(t("Проверьте yt-dlp, FFmpeg и Deno в настройках приложения."));
+      setError(t(mobile ? "Проверьте компоненты в настройках." : "Проверьте yt-dlp, FFmpeg и Deno в настройках приложения."));
       if (page !== "downloads")
         notify(t("Проверьте компоненты в настройках."), "error");
       return;
@@ -428,6 +440,7 @@ function Workspace() {
         request: request || {
           url: video!.url,
           title: video!.title,
+          thumbnail: video!.thumbnail,
           kind,
           format,
           quality: kind === "video" ? quality : prefs.audioQuality,
@@ -486,6 +499,26 @@ function Workspace() {
       setJobs((previous) =>
         previous.filter((j) => activeStates.includes(j.status)),
       );
+  }
+  async function clearCompleted() {
+    const ids = jobs.filter((job) => job.status === "completed").map((job) => job.id);
+    if (await action("remove_jobs", { ids })) {
+      setJobs((previous) => previous.filter((job) => !ids.includes(job.id)));
+    }
+  }
+  async function removeJob(job: Job) {
+    if (await action("remove_jobs", { ids: [job.id] })) {
+      setJobs((previous) => previous.filter(({ id }) => id !== job.id));
+    }
+  }
+  async function copyLink(link: string) {
+    try {
+      if (mobile && desktop) await invoke("write_clipboard", { text: link });
+      else await navigator.clipboard.writeText(link);
+      notify(t("Ссылка скопирована"));
+    } catch {
+      notify(t("Не удалось скопировать ссылку"), "error");
+    }
   }
   async function checkDependencies() {
     setChecking(true);
@@ -558,7 +591,27 @@ function Workspace() {
     <IconContext.Provider
       value={{ style: appearance.iconStyle, stroke: appearance.stroke }}
     >
-      <div className="app-shell">
+      <div className="app-shell" onDragOver={(event) => {
+        const types = event.dataTransfer.types;
+        if (types.includes("Files") || (!types.includes("text/uri-list") && !types.includes("text/plain"))) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        setDragging(true);
+      }} onDragLeave={(event) => {
+        if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false);
+      }} onDrop={(event) => {
+        setDragging(false);
+        if (event.dataTransfer.files.length) return;
+        const text = event.dataTransfer.getData("text/uri-list").split(/\r?\n/).find((line) => line && !line.startsWith("#")) || event.dataTransfer.getData("text/plain");
+        try {
+          const target = new URL(text.trim());
+          if (target.protocol !== "https:" && target.protocol !== "http:") return;
+          event.preventDefault();
+          navigate("downloads");
+          changeUrl(target.href);
+          requestAnimationFrame(() => urlRef.current?.focus());
+        } catch { return; }
+      }}>
         <Titlebar />
         <Sidebar
           page={page}
@@ -571,7 +624,9 @@ function Workspace() {
         />
         <div className="main-shell" ref={mainRef}>
           <header className="topbar">
+            <div className="mobile-wordmark"><Logo size={28} /><Wordmark /></div>
             <div className="topbar-right">
+              <button className="icon-button mobile-help" aria-label={t("Как это работает")} onClick={() => setShowHelp(true)}><Info size={18} /></button>
               <LanguageSwitch />
               <span className="shortcut-hint">
                 <kbd>Ctrl</kbd>
@@ -591,7 +646,7 @@ function Workspace() {
                 <span key={dark ? "dark" : "light"} className="theme-flip-icon">
                   {dark ? <Sun size={18} /> : <Moon size={18} />}
                 </span>
-                {dark ? t("Светлая тема") : t("Тёмная тема")}
+                <span className="theme-flip-label">{dark ? t("Светлая тема") : t("Тёмная тема")}</span>
               </button>
             </div>
           </header>
@@ -601,23 +656,25 @@ function Workspace() {
               {heading.text && <p>{t(heading.text)}</p>}
             </div>
 
-            <ToolchainBanner
+            {preparingMobile && <aside className="toolchain-banner" role="status">{t("Готовим приложение к работе")}</aside>}
+            {!mobile && <ToolchainBanner
               pending={installing}
               progress={installProgress}
               error={installError}
               onRetry={() => void runInstaller()}
               onCheck={() => void checkDependencies()}
-            />
+            />}
 
             {page === "downloads" && (
               <DownloadPanel
                 urlRef={urlRef}
+                dragging={dragging}
                 url={url}
                 onUrlChange={changeUrl}
                 onAnalyze={analyze}
                 onPaste={() => void paste()}
                 loading={loading}
-                installing={installing}
+                installing={installing || preparingMobile}
                 video={video}
                 error={error}
                 onDismissError={() => setError("")}
@@ -632,6 +689,7 @@ function Workspace() {
                 clip={clip}
                 setClip={setClip}
                 desktop={desktop}
+                mobile={mobile}
                 adding={adding}
                 onChooseFolder={() => void chooseFolder()}
                 onDownload={() => void addDownload()}
@@ -652,6 +710,7 @@ function Workspace() {
                 onAppearance={changeAppearance}
                 deps={deps}
                 desktop={desktop}
+                mobile={mobile}
                 checking={checking}
                 installing={installing}
                 ready={ready}
@@ -675,6 +734,9 @@ function Workspace() {
                 setSearch={setSearch}
                 adding={adding}
                 onClear={() => void clearHistory()}
+                onClearCompleted={() => void clearCompleted()}
+                onRemove={(job) => void removeJob(job)}
+                onCopyLink={(link) => void copyLink(link)}
                 onShowHistory={() => navigate("history")}
                 onFocusUrl={() => {
                   urlRef.current?.focus();
@@ -682,33 +744,13 @@ function Workspace() {
                 }}
                 onPlay={setPlaybackJob}
                 onAction={(command, args) => void action(command, args)}
-                onRetry={(request) => void addDownload(request)}
+                onRetry={addDownload}
               />
             )}
           </main>
         </div>
-        {toast && (
-          <div
-            key={toast.id}
-            className={`toast ${toast.tone} ${toastLeaving ? "leaving" : ""}`}
-            role="status"
-          >
-            {toast.tone === "error" ? (
-              <CircleAlert size={17} />
-            ) : (
-              <Check size={17} />
-            )}
-            <span>{t(toast.text)}</span>
-            <button
-              className="icon-button"
-              onClick={() => setToast(null)}
-              aria-label={t("Закрыть уведомление")}
-            >
-              <X size={15} />
-            </button>
-            <i className="toast-timer" />
-          </div>
-        )}
+        <ToastStack items={toasts} dismiss={dismissToast} />
+        <Tooltip />
         {playbackJob && (
           <PlaybackModal
             job={playbackJob}

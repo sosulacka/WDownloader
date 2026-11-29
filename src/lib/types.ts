@@ -34,6 +34,7 @@ export type Request = {
   quality: string;
   folder: string;
   metadata: boolean;
+  thumbnail?: string;
   clip?: ClipRange | null;
   sponsorBlock?: boolean;
   normalizeAudio?: boolean;

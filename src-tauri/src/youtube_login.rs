@@ -2,15 +2,21 @@
 //! после входа cookies YouTube сохраняются как сессия для yt-dlp.
 //! Браузерные cookies Chrome читать нельзя (шифрование App-Bound), поэтому вход свой.
 
+#[cfg(not(target_os = "android"))]
 use std::time::Duration;
+#[cfg(not(target_os = "android"))]
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
+#[cfg(not(target_os = "android"))]
 const LABEL: &str = "youtube-login";
+#[cfg(not(target_os = "android"))]
 const LOGIN_URL: &str =
     "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F";
 /// Эти cookies появляются только после входа в аккаунт.
+#[cfg(not(target_os = "android"))]
 const SIGNED_IN: [&str; 3] = ["SAPISID", "__Secure-3PAPISID", "LOGIN_INFO"];
 
+#[cfg(not(target_os = "android"))]
 fn netscape(cookies: &[tauri::webview::cookie::Cookie<'static>]) -> String {
     let fallback = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -40,6 +46,7 @@ fn netscape(cookies: &[tauri::webview::cookie::Cookie<'static>]) -> String {
 
 /// Открывает окно входа и ждёт, пока пользователь войдёт или закроет окно.
 /// Возвращает true, если сессия сохранена.
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 pub(super) async fn youtube_login(app: tauri::AppHandle) -> Result<bool, String> {
     if let Some(window) = app.get_webview_window(LABEL) {
@@ -91,6 +98,13 @@ pub(super) async fn youtube_login(app: tauri::AppHandle) -> Result<bool, String>
 }
 
 /// Открывает ролик в браузере по умолчанию. Ссылка проверяется так же, как при поиске.
+#[cfg(target_os = "android")]
+#[tauri::command]
+pub(super) async fn open_in_browser(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    super::android::open_link(&app, super::normalize_url(&url)?)
+}
+
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 pub(super) fn open_in_browser(url: String) -> Result<(), String> {
     let url = super::normalize_url(&url)?;

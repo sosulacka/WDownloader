@@ -12,9 +12,11 @@ On Android, app storage holds document acceptance, appearance, options, links, t
 
 ## Network requests
 
-When analyzing media, displaying thumbnails (including in the Windows queue), preparing previews or downloading, Wdownloader and yt-dlp contact the platform you chose and its media and image servers. These recipients see your IP address, request parameters and information required to access the material. Requests go directly to those services without passing through a developer-operated server.
+When analyzing media, displaying thumbnails (including in the download queue), preparing previews or downloading, Wdownloader and yt-dlp contact the platform you chose and its media and image servers. These recipients see your IP address, request parameters and information required to access the material. Requests go directly to those services without passing through a developer-operated server.
 
-On Windows, component installs and yt-dlp update checks use GitHub and providers' repositories. When SponsorBlock is enabled, the app sends the first four characters of the hashed video ID to sponsor.ajay.app to request segments. yt-dlp makes a separate request when downloading with SponsorBlock enabled. The service sees the request's IP address.
+On Windows, component installs and yt-dlp update checks use GitHub and providers' repositories.
+
+When SponsorBlock is enabled, the app sends the first four characters of the hashed video ID to sponsor.ajay.app to request segments. yt-dlp makes a separate request when downloading with SponsorBlock enabled. The service sees the request's IP address.
 
 ## Optional YouTube session on Windows
 

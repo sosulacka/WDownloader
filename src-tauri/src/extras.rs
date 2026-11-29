@@ -1,5 +1,7 @@
 use super::*;
-use std::{fs, io::Write};
+use std::fs;
+#[cfg(any(not(target_os = "android"), test))]
+use std::io::Write;
 
 pub(super) struct Staging(pub PathBuf);
 
@@ -26,7 +28,23 @@ pub(super) fn validated_folder(folder: &str) -> Result<PathBuf, String> {
     fs::canonicalize(folder).map_err(|e| format!("Папка недоступна: {e}"))
 }
 
+pub(super) fn save_result(app: &tauri::AppHandle, source: &Path, target: &Path) -> Result<(String, String), String> {
+    #[cfg(target_os = "android")]
+    {
+        let saved = android::export_file(app, source, target)?;
+        Ok((saved.uri, saved.name))
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        let file = save_unique(source, target)?;
+        let name = file.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        Ok((file.to_string_lossy().into_owned(), name))
+    }
+}
+
 // Существующий файл не трогаем, даже если две загрузки завершились одновременно.
+#[cfg(any(not(target_os = "android"), test))]
 pub(super) fn save_unique(source: &Path, target: &Path) -> Result<PathBuf, String> {
     let stem = target
         .file_stem()
@@ -148,6 +166,7 @@ pub(super) async fn save_extra(
         .extras_slot
         .try_acquire()
         .map_err(|_| "Сохранение уже идёт.")?;
+    let folder = if cfg!(target_os = "android") { default_folder(&app).to_string_lossy().into_owned() } else { folder };
     let folder = validated_folder(&folder)?;
     let staging = Staging::new(&folder)?;
     ytdlp_transport::capture(
@@ -189,7 +208,10 @@ pub(super) async fn save_extra(
         fs::write(&path, transcript).map_err(|e| e.to_string())?;
     }
     let target = folder.join(path.file_name().ok_or("Не удалось определить имя файла.")?);
-    save_unique(&path, &target).map(|path| path.to_string_lossy().into_owned())
+    tauri::async_runtime::spawn_blocking(move || {
+        let _staging = staging;
+        save_result(&app, &path, &target).map(|(file, name)| if cfg!(target_os = "android") { name } else { file })
+    }).await.map_err(|error| error.to_string())?
 }
 
 #[cfg(test)]

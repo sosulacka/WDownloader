@@ -1,0 +1,20 @@
+{
+  "identifier": "com.wdownloader.android",
+  "build": {
+    "beforeBuildCommand": "npm run build:android-ui",
+    "frontendDist": "../android/build/ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Wdownloader"
+      }
+    ]
+  },
+  "bundle": {
+    "targets": "all",
+    "icon": ["icons/icon.png"],
+    "android": { "minSdkVersion": 29 }
+  }
+}

@@ -1,16 +1,22 @@
 ---
 import App from '../components/App';
 import '../styles/global.css';
+import revision from '../../legal/revision.txt?raw';
+import demoSource from '../../scripts/demo/fixtures.mjs?raw';
+const demoScript = import.meta.env.DEV ? demoSource.replace('export function', 'function') +
+  '\nconst demo = new URL(location.href).searchParams;\n' +
+  `installDemo({ revision: ${JSON.stringify(revision.trim())}, scenario: demo.get("scenario") || "empty", theme: demo.get("theme") || "dark", language: demo.get("lang") || "ru", mediaUrl: "/@fs/" + ${JSON.stringify(process.cwd().replaceAll("\\", "/"))} + "/.tools-cache/demo-workshop.webm" });` : "";
 ---
 <!doctype html>
 <html lang="ru" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0c0c0d" />
-    <meta name="description" content="Wdownloader. Видео и аудио с YouTube в нужном формате." />
+    <meta name="description" content="Видео и аудио с YouTube, VK Видео, Twitch, TikTok и SoundCloud. С обрезкой до скачивания." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline src="/theme-init.js"></script>
+    {demoScript && <script is:inline set:html={demoScript}></script>}
     <title>Wdownloader</title>
   </head>
   <body><App client:load /></body>

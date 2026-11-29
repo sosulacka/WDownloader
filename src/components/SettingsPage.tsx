@@ -29,6 +29,7 @@ type Props = {
   onAppearance: (next: Appearance, from?: HTMLElement | null) => void;
   deps: Dependencies | null;
   desktop: boolean;
+  mobile: boolean;
   checking: boolean;
   installing: boolean;
   ready: boolean;
@@ -90,6 +91,7 @@ export default function SettingsPage({
   onAppearance,
   deps,
   desktop,
+  mobile,
   checking,
   installing,
   ready,
@@ -105,7 +107,7 @@ export default function SettingsPage({
     ["yt-dlp", t("Загрузка видео и получение форматов"), deps?.ytDlp],
     ["FFmpeg", t("Конвертация и объединение дорожек"), deps?.ffmpeg],
     ["ffprobe", t("Проверка длительности и медиадорожек"), deps?.ffprobe],
-    ["Deno", t("JavaScript для извлечения видео YouTube"), deps?.deno],
+    [mobile ? "QuickJS" : "Deno", t("JavaScript для извлечения видео YouTube"), deps?.deno],
   ] as const;
 
   return (
@@ -128,12 +130,15 @@ export default function SettingsPage({
           <LanguageSwitch />
         </div>
         <span className="field-label">{t("Масштаб интерфейса")}</span>
-        <Segmented
+        <div className="settings-scale">
+          <Segmented
           label={t("Масштаб интерфейса")}
           value={String(appearance.scale)}
           options={interfaceScales.map((scale) => [String(scale), `${scale}%`] as const)}
           onChange={(value) => onAppearance({ ...appearance, scale: Number(value) as InterfaceScale })}
         />
+          <span className="scale-sketch" aria-hidden="true"><span style={{ scale: appearance.scale / 100 }}><Download size={16} /><i /></span></span>
+        </div>
         <span className="field-label">{t("Тема")}</span>
         <div className="theme-options" role="radiogroup" aria-label={t("Тема")}>
           {themeOptions.map(([theme, label]) => (
@@ -228,7 +233,7 @@ export default function SettingsPage({
         >
           <Folder size={17} />
           <span>
-            {prefs.folder ? cleanPath(prefs.folder) : t("Выбрать папку загрузок")}
+            {mobile ? t("Загрузки / Wdownloader") : prefs.folder ? cleanPath(prefs.folder) : t("Выбрать папку загрузок")}
           </span>
           <ChevronRight size={15} />
         </button>
@@ -240,7 +245,7 @@ export default function SettingsPage({
         />
       </section>
 
-      <YouTubeSession desktop={desktop} />
+      {!mobile && <YouTubeSession desktop={desktop} />}
 
       <section className="card settings-card wide">
         <div className="card-title">
@@ -270,7 +275,7 @@ export default function SettingsPage({
               <div>
                 <strong>{name}</strong>
                 <p>{t(description)}</p>
-                {path && <small title={path}>{cleanPath(path)}</small>}
+                {path && !mobile && <small title={path}>{cleanPath(path)}</small>}
               </div>
               <span className="dependency-status">
                 {path ? t("Готов") : desktop ? t("Не найден") : "Desktop"}
@@ -278,7 +283,7 @@ export default function SettingsPage({
             </div>
           ))}
         </div>
-        <div className="setup-note">
+        {mobile ? <p className="setup-note">{t("Компоненты входят в APK и обновляются вместе с приложением.")}</p> : <><div className="setup-note">
           <Info size={16} />
           <span>
             {t("Недостающие компоненты устанавливаются при запуске. При ошибке можно повторить установку или открыть инструкцию выше.")}</span>
@@ -309,7 +314,7 @@ export default function SettingsPage({
             {t(updatingYtdlp ? "Проверяем…" : ytdlpUpdateError ? "Повторить обновление" : "Проверить обновление yt-dlp")}
           </button>
         </div>
-        {ytdlpUpdateError && <div className="inline-error" role="alert"><CircleAlert size={17} /><span>{t(ytdlpUpdateError)}</span></div>}
+        {ytdlpUpdateError && <div className="inline-error" role="alert"><CircleAlert size={17} /><span>{t(ytdlpUpdateError)}</span></div>}</>}
       </section>
 
       <details className="card settings-card wide legal-settings">

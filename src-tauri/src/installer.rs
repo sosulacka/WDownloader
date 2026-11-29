@@ -212,7 +212,7 @@ pub(super) async fn ensure_dependencies(
         ("Deno", locate(&app, "deno").is_none()),
     ];
     if !needed.iter().any(|(_, missing)| *missing) {
-        return Ok(check_dependencies(app));
+        return Ok(dependencies(app));
     }
     if !cfg!(all(windows, target_arch = "x86_64")) {
         return Err(failure("Компоненты", "Автоустановка пока доступна для Windows x64. Установите yt-dlp, FFmpeg и Deno через менеджер пакетов и добавьте их в PATH.".into()));
@@ -237,7 +237,7 @@ pub(super) async fn ensure_dependencies(
                 .map_err(|e| failure(tool, e))?;
         }
     }
-    Ok(check_dependencies(app))
+    Ok(dependencies(app))
 }
 
 #[tauri::command]

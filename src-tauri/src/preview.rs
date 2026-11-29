@@ -211,7 +211,7 @@ pub(super) async fn prepare_preview(
             let file = job
                 .file
                 .clone()
-                .filter(|f| Path::new(f).is_file())
+                .filter(|f| if cfg!(target_os = "android") { f.starts_with("content://media/") } else { Path::new(f).is_file() })
                 .ok_or("Файл был перемещён или удалён")?;
             (format!("job-{job_id}"), None, Some(PathBuf::from(file)))
         }
@@ -247,7 +247,12 @@ pub(super) async fn prepare_preview(
                 cmd.args(["--match-filters", "!is_live", "--", &url]);
                 process(&app, &state, &request_id, &mut cmd, &mut cancel, "downloading", Some(&url)).await?;
                 dir.join(format!("{key}-{kind}-source.{extension}"))
-            } else { source_file.unwrap() };
+            } else {
+                let file = source_file.unwrap();
+                #[cfg(target_os = "android")]
+                let file = android::import_file(app.clone(), file.to_string_lossy().into_owned(), dir.join(format!("{key}-{request_id}-original.bin"))).await?;
+                file
+            };
             let ffmpeg = locate(&app, "ffmpeg").ok_or("Нужен FFmpeg для предпросмотра")?;
             let temporary = dir.join(format!("{key}-{request_id}-ready.{extension}"));
             let mut cmd = command(ffmpeg);

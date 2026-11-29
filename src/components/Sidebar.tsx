@@ -78,7 +78,7 @@ export default function Sidebar({
             aria-current={page === target ? "page" : undefined}
             onClick={() => onNavigate(target)}
           >
-            <Icon size={20} />
+            <Icon size={16} />
             <span>{t(label)}</span>
             {target === "downloads" && activeCount > 0 && (
               <span className="nav-badge live">{activeCount}</span>
@@ -91,11 +91,11 @@ export default function Sidebar({
       </nav>
       <div className="sidebar-bottom">
         <button className="side-link" aria-label={t("Папка загрузок")} onClick={onOpenFolder}>
-          <FolderOpen size={18} />
+          <FolderOpen size={16} />
           <span>{t("Папка загрузок")}</span>
         </button>
         <button className="side-link" aria-label={t("Как это работает")} onClick={onHelp}>
-          <Info size={18} />
+          <Info size={16} />
           <span>{t("Как это работает")}</span>
         </button>
       </div>
