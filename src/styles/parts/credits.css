@@ -1,8 +1,8 @@
 /* ---------- Пасхалка: тройной клик по логотипу ---------- */
 .brand-logo {
   display: flex;
-  border-radius: 9px;
-  transition: transform 0.25s var(--spring);
+  border-radius: var(--r-md);
+  transition: transform var(--dur-base) var(--spring);
 }
 .brand-logo:active {
   transform: scale(0.9);
@@ -18,65 +18,4 @@
 .credits-modal {
   width: 450px;
   padding: 36px 34px 30px;
-}
-.credits-logo {
-  display: inline-flex;
-  padding: 12px;
-  border-radius: 20px;
-  border: 1px solid var(--line-2);
-  background: var(--bg);
-  animation: credits-logo 0.23s var(--ease-out) both;
-}
-@keyframes credits-logo {
-  from {
-    opacity: 0;
-    transform: rotate(-14deg) scale(0.6);
-  }
-}
-.credits-title {
-  margin: 28px 0 26px;
-  font-size: 42px;
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -1.4px;
-}
-.credits-title > span {
-  display: inline-block;
-  margin-right: 0.24em;
-  animation: rise 0.24s var(--ease-out) both;
-  animation-delay: calc(0.15s + var(--i) * 80ms);
-}
-.credits-title > span:last-child {
-  display: block;
-}
-.credits-list {
-  margin: 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--line-2);
-  border-bottom: 1px solid var(--line-2);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: fade 0.23s 0.18s both;
-}
-.credits-list > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-}
-.credits-list dt {
-  font-size: 12.5px;
-  color: var(--text-3);
-}
-.credits-list dd {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 760px) {
-  .credits-title {
-    font-size: 34px;
-  }
 }

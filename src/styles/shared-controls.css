@@ -1,0 +1,70 @@
+.button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background var(--dur-base),
+    color var(--dur-base),
+    border-color var(--dur-base),
+    box-shadow var(--dur-base);
+}
+.button.primary {
+  background: var(--ink);
+  color: var(--ink-text);
+}
+.button.primary:not(:disabled):hover {
+  background: var(--ink-hover);
+  box-shadow: 0 8px 24px -10px var(--ink);
+}
+.button.primary:disabled {
+  opacity: 1;
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+}
+.button.ghost {
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  background: var(--surface);
+}
+.button.ghost:not(:disabled):hover {
+  border-color: var(--line-3);
+  background: var(--surface-2);
+}
+.button:not(:disabled):active { transform: scale(.98); }
+.button.ghost:disabled { color: var(--disabled-text); }
+
+.toggle {
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  flex-shrink: 0;
+  border-radius: var(--r-xl);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--line-2) inset;
+  transition: background var(--dur-base);
+}
+.toggle > i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition:
+    transform var(--dur-slow) var(--spring),
+    background var(--dur-base);
+}
+.toggle-row[aria-checked="true"] .toggle {
+  background: var(--surface-3);
+}
+.toggle-row[aria-checked="true"] .toggle > i {
+  background: var(--text);
+  transform: translateX(16px);
+}
+

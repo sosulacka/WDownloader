@@ -1,0 +1,138 @@
+:root,
+[data-theme="dark"] {
+  --bg: #1d1b19;
+  --bg-raised: #24201d;
+  --surface: #2b2622;
+  --surface-2: #352e28;
+  --surface-3: #40362e;
+  --text: #f5ede4;
+  --text-2: #d4c5b8;
+  --text-3: #bcafa2;
+  --ink: #edab91;
+  --ink-text: #29170f;
+  --ink-hover: #f5bb9f;
+  --accent: #edab91;
+  --accent-soft: #edab911b;
+  --danger: #ff9ca9;
+  --error: var(--danger);
+  --disabled-text: var(--text-3);
+  --disabled-bg: var(--surface-3);
+  --warning: #edcc92;
+  --info: #a7c6ee;
+  --success: #aed0a7;
+  --hover: #fff0dc0c;
+  --press: #fff0dc15;
+  --line-subtle: #fff0dc12;
+  --line: var(--line-subtle);
+  --line-control: #978477;
+  --line-2: var(--line-control);
+  --line-3: #ad998b;
+  --wave: #ceb7a6;
+  --wave-dim: #a18c7e;
+  --backdrop: #100c09bd;
+  --shadow: 0 10px 26px -13px #0c0807bf;
+  --shadow-pop: 0 16px 44px -12px #0c0807ce;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f4f0e9;
+  --bg-raised: #eee7dc;
+  --surface: #fcfaf5;
+  --surface-2: #f7f0e7;
+  --surface-3: #ece1d4;
+  --text: #2a211b;
+  --text-2: #594c41;
+  --text-3: #6e5b4e;
+  --ink: #933d28;
+  --ink-text: #fff8ef;
+  --ink-hover: #7f301f;
+  --accent: #933d28;
+  --accent-soft: #933d2815;
+  --danger: #9b243c;
+  --error: var(--danger);
+  --warning: #775022;
+  --info: #385981;
+  --success: #3c6740;
+  --hover: #5036210b;
+  --press: #50362118;
+  --line-subtle: #54341f16;
+  --line: var(--line-subtle);
+  --line-control: #827065;
+  --line-2: var(--line-control);
+  --line-3: #6f5e52;
+  --wave: #756052;
+  --wave-dim: #867468;
+  --backdrop: #271b125e;
+  --shadow: 0 10px 26px -13px #8b6f5066;
+  --shadow-pop: 0 16px 44px -12px #6f54366b;
+  color-scheme: light;
+}
+
+:root {
+  --media-bg: #15120f;
+  --media-text: #fff8ef;
+  --media-badge: #201610cf;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-display: 40px;
+  --line-xs: 16px;
+  --line-sm: 18px;
+  --line-base: 20px;
+  --line-md: 24px;
+  --line-lg: 28px;
+  --line-xl: 34px;
+  --line-display: 44px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 56px;
+  --space-10: 72px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+  --radius: var(--r-xl);
+  --radius-md: var(--r-lg);
+  --radius-sm: var(--r-md);
+  --radius-xs: var(--r-sm);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-toast: 4250ms;
+  --dur-spin: 900ms;
+  --dur-progress: 1100ms;
+  --dur-theme: 620ms;
+  --ease-out: cubic-bezier(.22, .64, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease: var(--ease-out);
+  --spring: linear(0, .36 17%, .84 35%, 1.06 58%, .98 77%, 1);
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
