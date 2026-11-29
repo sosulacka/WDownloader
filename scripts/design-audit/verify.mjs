@@ -77,6 +77,11 @@ try {
     await page.locator(".credits-modal").waitFor();
     await page.locator(".credits-modal button[data-initial-focus]").tap();
     await page.locator(".credits-modal").waitFor({ state: "detached" });
+    await page.locator(".nav-item").first().tap();
+    await page.locator(".preview-toggle").tap();
+    await page.locator(".trim-switch").tap();
+    await page.getByRole("button", { name: "Увеличить масштаб шкалы" }).tap();
+    assert.equal(await page.locator(".editor-body").evaluate((element) => element.scrollWidth <= element.clientWidth), true);
     if (theme === "dark") {
       const signIn = await openDemo(phone, app, { scenario: "youtube-sign-in" });
       const url = "https://youtu.be/jNQXAC9IVRw";
@@ -90,7 +95,7 @@ try {
     }
     await phone.close();
   }
-  console.log("Android layout, language switch geometry and triple-tap credits verified at 125%");
+  console.log("Android layout, language switch, credits and trim editor verified at 125%; YouTube action verified");
 
   const test = await browser.newContext({ viewport: { width: 880, height: 600 }, reducedMotion: "reduce" });
   const page = await openDemo(test, app, { scale: 85 });

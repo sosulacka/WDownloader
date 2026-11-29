@@ -493,7 +493,7 @@ export default function MediaEditor({
               data-tooltip={t("Увеличить масштаб шкалы")} onClick={() => zoomTo(zoom * 2)}>+</button>
           </div>
           {clip && (
-            <div className="click-modes">
+            <div className="click-modes" role="group" aria-label={t("Действие по нажатию на шкалу")}>
               <span>{t("Клик:")}</span>
               {(
                 [

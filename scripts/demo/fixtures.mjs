@@ -75,7 +75,7 @@ export function installDemo(options = {}) {
       case "inspect_video": {
         await wait(options.analysisDelay ?? 850);
         if (scenario === "youtube-sign-in") {
-          throw "YouTube требует входа для этой загрузки. Ролик можно открыть в приложении YouTube.";
+          throw "YouTube требует входа для скачивания через Wdownloader. Вход в приложении YouTube действует только там.";
         }
         if (args.url.includes("error")) throw new Error(networkError);
         const audio = args.url.includes("audio");

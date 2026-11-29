@@ -244,7 +244,7 @@ fn error_message(stderr: &[u8], url: &str) -> String {
             || lower.contains("confirm you’re not a bot"))
     {
         return if cfg!(target_os = "android") {
-            "YouTube требует входа для этой загрузки. Ролик можно открыть в приложении YouTube."
+            "YouTube требует входа для скачивания через Wdownloader. Вход в приложении YouTube действует только там."
         } else {
             "YouTube просит подтвердить, что вы не бот. Войдите в YouTube или импортируйте сессию в настройках."
         }.into();
