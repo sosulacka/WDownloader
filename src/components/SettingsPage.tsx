@@ -4,7 +4,7 @@ import type { Dispatch, SetStateAction } from "react";
 import Segmented from "./Segmented";
 import LanguageSwitch from "./LanguageSwitch";
 import LegalDocuments from "./LegalDocuments";
-import YouTubeSession from "./YouTubeSession";
+import PlatformSessions from "./YouTubeSession";
 import Logo, { Wordmark } from "./Logo";
 import {
   Check,
@@ -245,7 +245,7 @@ export default function SettingsPage({
         />
       </section>
 
-      {!mobile && <YouTubeSession desktop={desktop} />}
+      <PlatformSessions desktop={desktop} mobile={mobile} />
 
       <section className="card settings-card wide">
         <div className="card-title">

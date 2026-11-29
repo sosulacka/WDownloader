@@ -13,6 +13,7 @@ import LegalDocuments from "./LegalDocuments";
 import DownloadPanel from "./DownloadPanel";
 import JobList from "./JobList";
 import SettingsPage from "./SettingsPage";
+import { importSessionFile } from "../lib/sessions";
 import { CreditsModal, HelpModal, PlaybackModal } from "./Dialogs";
 import ToolchainBanner, {
   type InstallFailure,
@@ -138,6 +139,7 @@ function Workspace() {
   const urlRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const requestCounter = useRef(0);
+  const sessionPickerOpen = useRef(false);
   const installerBusy = useRef(false);
   const updaterBusy = useRef(false);
   const toastCounter = useRef(0);
@@ -396,6 +398,21 @@ function Workspace() {
       }
     } catch (e) {
       notify(errorText(e), "error");
+    }
+  }
+  async function importYouTubeSession() {
+    if (sessionPickerOpen.current) return;
+    sessionPickerOpen.current = true;
+    const request = requestCounter.current;
+    try {
+      if (await importSessionFile("youtube", mobile)) {
+        notify(t("Сессия YouTube сохранена"));
+        if (request === requestCounter.current) await analyze();
+      }
+    } catch (e) {
+      notify(errorText(e), "error");
+    } finally {
+      sessionPickerOpen.current = false;
     }
   }
   async function paste() {
@@ -685,6 +702,7 @@ function Workspace() {
                 onRetry={() => void analyze()}
                 onOpenBrowser={() => void invoke("open_in_browser", { url }).catch((e) => notify(errorText(e), "error"))}
                 onOpenYoutube={() => void invoke("open_youtube_app", { url }).catch((e) => notify(errorText(e), "error"))}
+                onImportYoutube={() => void importYouTubeSession()}
                 onLogin={() => void youtubeLogin()}
                 prefs={prefs}
                 setPrefs={setPrefs}

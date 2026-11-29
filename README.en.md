@@ -17,7 +17,7 @@ Download video and audio from YouTube, VK Video, Twitch, TikTok and SoundCloud. 
 
 <a href="https://github.com/sosulacka/WDownloader/releases/latest"><img alt="Download the Windows installer" height="28" src="https://img.shields.io/badge/Download-Windows%20installer-933d28?style=flat-square"></a>
 
-Windows 10/11 x64 · no administrator rights needed · v0.2.5 installer ≈ 11.6 MB
+Windows 10/11 x64 · no administrator rights needed
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/demo/hero.png">
@@ -81,13 +81,13 @@ Windows 10/11 x64 · no administrator rights needed · v0.2.5 installer ≈ 11.6
 For a recent build from `main`, open the latest successful run and download `windows-x64` from **Artifacts**. [Windows builds](https://github.com/sosulacka/WDownloader/actions/workflows/windows.yml?query=branch%3Amain+is%3Asuccess)
 
 > [!NOTE]
-> Wdownloader handles individual videos, completed streams and tracks. Playlists and live streams are unsupported. Resolution is an upper limit. YouTube may require sign-in or restrict access by IP address or region. The Windows app can connect your YouTube session in Settings for permitted downloads.
+> Wdownloader handles individual videos, completed streams and tracks. Playlists and live streams are unsupported. Resolution is an upper limit. Platforms may require sign-in or restrict access by IP address or region. Import your own session file in Settings for permitted downloads.
 
 ## Android
 
 The [android](android/) directory contains the Android 10+ port with the shared Rust engine and Wdownloader interface. It handles shared links, saves files to **Downloads / Wdownloader**, and keeps history on your device. See the [Android guide](android/README.md) for builds, debug APKs and supported features.
 
-If YouTube asks you to sign in while analyzing a link, **Open in the YouTube app** tries the installed YouTube app first. The ARM64 APK is in the `wdownloader-android-arm64-debug` artifact of the latest successful build. [Android builds](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess)
+If YouTube asks you to sign in while analyzing a link, **Import YouTube session** opens the file picker and retries the analysis after import. The ARM64 APK is in the `wdownloader-android-arm64-debug` artifact of the latest successful build. [Android builds](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess)
 
 ## Development
 

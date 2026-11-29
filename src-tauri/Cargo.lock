@@ -4164,7 +4164,7 @@ dependencies = [
 
 [[package]]
 name = "wdownloader"
-version = "0.2.5"
+version = "3.0.0"
 dependencies = [
  "libc",
  "reqwest 0.12.28",

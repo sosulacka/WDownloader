@@ -5,7 +5,7 @@ export default function Logo({ size = 28 }: { size?: number }) {
 }
 
 export function Wordmark() {
-  return <span className="wordmark">Wdownloader</span>;
+  return <span className="wordmark">Downloader</span>;
 }
 
 export function BrandButton({ size = 32, onSecret }: { size?: number; onSecret: () => void }) {

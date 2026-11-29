@@ -17,7 +17,7 @@
 
 <a href="https://github.com/sosulacka/WDownloader/releases/latest"><img alt="Скачать установщик Windows" height="28" src="https://img.shields.io/badge/Скачать-установщик%20Windows-933d28?style=flat-square"></a>
 
-Windows 10/11 x64 · права администратора не нужны · установщик v0.2.5 ≈ 11,6 МБ
+Windows 10/11 x64 · права администратора не нужны
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/demo/hero.png">
@@ -81,13 +81,13 @@ Windows 10/11 x64 · права администратора не нужны · 
 Для свежей сборки из `main` откройте последний успешный запуск и скачайте `windows-x64` из раздела **Artifacts**. [Сборки Windows](https://github.com/sosulacka/WDownloader/actions/workflows/windows.yml?query=branch%3Amain+is%3Asuccess)
 
 > [!NOTE]
-> Wdownloader работает с отдельными видео, записями завершённых трансляций и треками. Плейлисты и прямые эфиры не поддерживаются. Выбранное разрешение ограничивает качество сверху. YouTube может требовать вход, проверять IP и регион. При наличии разрешения на скачивание в Windows можно подключить свою сессию в настройках.
+> Wdownloader работает с отдельными видео, записями завершённых трансляций и треками. Плейлисты и прямые эфиры не поддерживаются. Выбранное разрешение ограничивает качество сверху. Площадки могут требовать вход и проверять IP и регион. Для разрешённого скачивания можно импортировать файл своей сессии в настройках.
 
 ## Android
 
 В каталоге [android](android/) лежит порт для Android 10 и новее с общим Rust-движком и интерфейсом Wdownloader. Он принимает ссылки через меню **Поделиться**, сохраняет файлы в **Загрузки / Wdownloader** и хранит историю на устройстве. Команды сборки, проверочные APK и отличия от Windows описаны в [инструкции Android](android/README.md).
 
-Если YouTube требует входа при анализе ссылки, кнопка **Открыть в приложении YouTube** сначала обращается к установленному приложению. APK для ARM64 лежит в артефакте `wdownloader-android-arm64-debug` последней успешной сборки. [Сборки Android](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess)
+Если YouTube требует входа при анализе ссылки, кнопка **Импортировать сессию YouTube** открывает выбор файла и повторяет анализ после импорта. APK для ARM64 лежит в артефакте `wdownloader-android-arm64-debug` последней успешной сборки. [Сборки Android](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess)
 
 ## Разработка
 

@@ -181,11 +181,10 @@ fn ytdlp(
         cmd.arg("--js-runtimes")
             .arg(format!("deno:{}", path.display()));
     }
-    let session = if !cfg!(target_os = "android") && is_youtube(url) {
-        youtube_session::prepare(app)?
-    } else {
-        None
-    };
+    let session = youtube_session::Service::from_url(url)
+        .map(|service| youtube_session::prepare(app, service))
+        .transpose()?
+        .flatten();
     if let Some(session) = &session {
         cmd.arg("--cookies").arg(&session.path);
     }
@@ -244,7 +243,7 @@ fn error_message(stderr: &[u8], url: &str) -> String {
             || lower.contains("confirm you’re not a bot"))
     {
         return if cfg!(target_os = "android") {
-            "YouTube требует входа для скачивания через Wdownloader. Вход в приложении YouTube действует только там."
+            "YouTube требует входа для скачивания. Импортируйте файл своей сессии, чтобы повторить запрос."
         } else {
             "YouTube просит подтвердить, что вы не бот. Войдите в YouTube или импортируйте сессию в настройках."
         }.into();
@@ -970,6 +969,9 @@ pub fn run() {
             youtube_session::youtube_session_connected,
             youtube_session::import_youtube_session,
             youtube_session::clear_youtube_session,
+            youtube_session::session_connected,
+            youtube_session::import_service_session,
+            youtube_session::clear_service_session,
             youtube_session::open_youtube_session_help,
             #[cfg(not(target_os = "android"))]
             youtube_login::youtube_login,

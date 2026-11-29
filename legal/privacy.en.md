@@ -18,13 +18,15 @@ On Windows, component installs and yt-dlp update checks use GitHub and providers
 
 When SponsorBlock is enabled, the app sends the first four characters of the hashed video ID to sponsor.ajay.app to request segments. yt-dlp makes a separate request when downloading with SponsorBlock enabled. The service sees the request's IP address.
 
-## Optional YouTube session on Windows
+## Optional sessions
 
-Google handles account information in its sign-in window. If you connect a session or import a file, Wdownloader stores YouTube cookies in its data folder and uses them with yt-dlp to access media through your account. Temporary copies are deleted after normal completion. Cookies can provide access to your session. Keep them private and leave them out of public error reports. Android does not import YouTube sessions.
+On Windows or Android, you can choose a cookies.txt file for YouTube, VK Video, Twitch, TikTok or SoundCloud. Wdownloader stores cookies for the selected platform's domains in its app data folder and provides them to yt-dlp when analyzing, previewing or downloading from that platform. Windows also offers YouTube sign-in through Google's sign-in window. Google handles the password.
+
+Wdownloader deletes temporary cookie copies after normal completion. A crash can leave a copy in the app data folder. Cookies can provide access to your session. Keep them private and leave them out of public error reports.
 
 ## Deletion and revised documents
 
-Clearing history removes records and leaves downloaded files. On Windows, disconnect the YouTube session in Settings. When uninstalling, choose to delete application data to remove settings, history, cache and tools. On Android, clear cache or app data from system settings. Uninstalling removes private app data. Shared files can be deleted in a file manager.
+Clearing history removes records and leaves downloaded files. You can remove each saved session in Settings. When uninstalling, choose to delete application data to remove settings, history, cache and tools. On Android, clear cache or app data from system settings. Uninstalling removes private app data. Shared files can be deleted in a file manager.
 
 Acceptance applies to the displayed revision and stays on your device. When the revision changes, the app presents the documents before opening the workspace. You can close the app before accepting. The documents are available in the app and the repository.
 

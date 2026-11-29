@@ -10,7 +10,7 @@ try {
   const desktop = await browser.newContext({ viewport: { width: 880, height: 600 } });
   await desktop.addInitScript(() => {
     if (!localStorage.getItem("wd-legal-accepted")) {
-      localStorage.setItem("wd-legal-accepted", "2026-11-28");
+      localStorage.setItem("wd-legal-accepted", "2026-11-29.2");
       localStorage.setItem("wd-preferences", JSON.stringify({ metadata: false }));
     }
   });
@@ -24,6 +24,7 @@ try {
   await consent.locator(".legal-footer input").check();
   await consent.locator(".legal-footer button").click();
   await consent.locator(".nav-item").first().waitFor();
+  assert.equal(await consent.locator(".brand .wordmark").textContent(), "Downloader");
   assert.equal(await consent.evaluate(() => localStorage.getItem("wd-legal-accepted")), revision);
   assert.equal(await consent.evaluate(() => JSON.parse(localStorage.getItem("wd-preferences")).metadata), false);
   await consent.reload();
@@ -41,6 +42,7 @@ try {
     });
     const page = await openDemo(phone, app, { theme, scenario: "queue", motion: false });
     await page.locator(".mobile-wordmark .logo-mark").waitFor();
+    assert.equal(await page.locator(".mobile-wordmark .wordmark").textContent(), "Downloader");
     assert.equal(await page.locator(".window-titlebar").isHidden(), true);
     assert.equal(await page.locator(".mobile-wordmark img").getAttribute("src"), "/favicon.svg");
     const rail = await page.locator(".sidebar").boundingBox();
@@ -92,6 +94,9 @@ try {
       });
       await signIn.getByRole("button", { name: "Открыть в приложении YouTube" }).click();
       assert.equal(await signIn.evaluate(() => window.openedYouTube), url);
+      await signIn.getByRole("button", { name: "Импортировать сессию YouTube" }).click();
+      await signIn.locator(".video-card:not(.loading)").waitFor();
+      assert.equal(await signIn.locator(".inline-error").count(), 0);
     }
     await phone.close();
   }

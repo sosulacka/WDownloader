@@ -31,6 +31,7 @@ export function installDemo(options = {}) {
   })) : [];
   const stopped = new Set();
   let installed = !scenario.startsWith("tools-");
+  let youtubeSessionSaved = false;
   const saveJob = (job) => {
     jobs = [job, ...jobs.filter(({ id }) => id !== job.id)];
     emit("download-update", job);
@@ -60,6 +61,12 @@ export function installDemo(options = {}) {
       case "check_dependencies": return installed ? dependencies : { ...dependencies, ytDlp: null };
       case "update_ytdlp": return { status: "current", version: "2026.11.28" };
       case "youtube_session_status": return false;
+      case "session_connected": return args.service === "youtube" && youtubeSessionSaved;
+      case "plugin:dialog|open": return scenario === "youtube-sign-in" ? "content://demo/cookies.txt" : null;
+      case "import_service_session":
+        if (scenario !== "youtube-sign-in" || args.service !== "youtube" || args.path !== "content://demo/cookies.txt") return false;
+        youtubeSessionSaved = true;
+        return true;
       case "get_jobs": return jobs;
       case "clear_history": jobs = jobs.filter(({ status }) => statuses.slice(0, 3).includes(status)); return;
       case "remove_jobs": jobs = jobs.filter(({ id, status }) => !args.ids.includes(id) || statuses.slice(0, 3).includes(status)); return;
@@ -74,8 +81,8 @@ export function installDemo(options = {}) {
       }
       case "inspect_video": {
         await wait(options.analysisDelay ?? 850);
-        if (scenario === "youtube-sign-in") {
-          throw "YouTube требует входа для скачивания через Wdownloader. Вход в приложении YouTube действует только там.";
+        if (scenario === "youtube-sign-in" && !youtubeSessionSaved) {
+          throw "YouTube требует входа для скачивания. Импортируйте файл своей сессии, чтобы повторить запрос.";
         }
         if (args.url.includes("error")) throw new Error(networkError);
         const audio = args.url.includes("audio");
@@ -99,7 +106,7 @@ export function installDemo(options = {}) {
       case "open_folder": if (scenario === "tools-error") throw new Error(networkError); return;
       case "sponsor_segments": return [];
       case "save_extra": return `${folder}\\Workshop.${args.format}`;
-      case "info": return { version: "0.2.5", mode: scenario === "confirm" ? "uninstall" : "install", ready: true, installed: false, size: 11325225, dir: "C:\\Users\\Demo\\AppData\\Local\\Programs\\Wdownloader" };
+      case "info": return { version: options.version || "3.0.0", mode: scenario === "confirm" ? "uninstall" : "install", ready: true, installed: false, size: 11325225, dir: "C:\\Users\\Demo\\AppData\\Local\\Programs\\Wdownloader" };
       case "install":
         for (const progress of [0, 18, 39, 67, 88, 100]) {
           emit("progress", { progress, stage: progress === 100 ? "finish" : "copy", file: progress < 88 ? "Wdownloader.exe" : "Ярлыки" });

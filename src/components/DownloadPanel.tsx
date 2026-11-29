@@ -44,6 +44,7 @@ type Props = {
   onRetry: () => void;
   onOpenBrowser: () => void;
   onOpenYoutube: () => void;
+  onImportYoutube: () => void;
   onLogin: () => void;
   prefs: Prefs;
   kind: Kind;
@@ -158,15 +159,15 @@ export default function DownloadPanel(props: Props) {
             {props.desktop && props.url.trim() && (
               <div className="inline-error-actions">
                 {youtubeSignIn && (
-                  <button type="button" className="button primary small" onClick={props.mobile ? props.onOpenYoutube : props.onLogin}>
-                    {t(props.mobile ? "Открыть в приложении YouTube" : "Войти в YouTube")}
+                  <button type="button" className="button primary small" onClick={props.mobile ? props.onImportYoutube : props.onLogin}>
+                    {t(props.mobile ? "Импортировать сессию YouTube" : "Войти в YouTube")}
                   </button>
                 )}
                 <button type="button" className="button ghost small" onClick={props.onRetry}>
                   {t("Повторить")}
                 </button>
-                <button type="button" className="button ghost small" onClick={props.onOpenBrowser}>
-                  {t("Открыть в браузере")}
+                <button type="button" className="button ghost small" onClick={props.mobile && youtubeSignIn ? props.onOpenYoutube : props.onOpenBrowser}>
+                  {t(props.mobile && youtubeSignIn ? "Открыть в приложении YouTube" : "Открыть в браузере")}
                 </button>
               </div>
             )}

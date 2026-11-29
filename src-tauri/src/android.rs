@@ -179,6 +179,10 @@ struct Text {
     text: String,
 }
 
+pub(super) fn read_session_file(app: &tauri::AppHandle, uri: String) -> Result<String, String> {
+    call::<Text>(app, "readSessionFile", serde_json::json!({ "uri": uri })).map(|result| result.text)
+}
+
 #[tauri::command]
 pub(super) async fn take_shared_link(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let text: Text = call(&app, "takeSharedLink", ())?;

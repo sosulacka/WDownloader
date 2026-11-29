@@ -17,7 +17,9 @@ import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.ByteBuffer
 
 @InvokeArg
 internal class ExportArgs {
@@ -34,6 +36,11 @@ internal class ImportArgs {
 @InvokeArg
 internal class LinkArgs {
     lateinit var url: String
+}
+
+@InvokeArg
+internal class SessionFileArgs {
+    lateinit var uri: String
 }
 
 @InvokeArg
@@ -122,6 +129,30 @@ class WdownloaderBridge(private val host: Activity) : Plugin(host) {
             throw error
         }
         JSObject()
+    }
+
+    @Command
+    fun readSessionFile(invoke: Invoke) = work(invoke) {
+        val message = "Нужен файл cookies.txt в формате Netscape для выбранной платформы."
+        val uri = Uri.parse(invoke.parseArgs(SessionFileArgs::class.java).uri)
+        require(uri.scheme == "content") { message }
+        val bytes = ByteArrayOutputStream()
+        try {
+            val stream = host.contentResolver.openInputStream(uri) ?: error(message)
+            stream.use { input ->
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val size = input.read(buffer)
+                    if (size == -1) break
+                    require(bytes.size() + size <= 5 * 1024 * 1024) { message }
+                    bytes.write(buffer, 0, size)
+                }
+            }
+            val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes.toByteArray())).toString()
+            JSObject().apply { put("text", text) }
+        } catch (_: Exception) {
+            error(message)
+        }
     }
 
     @Command
