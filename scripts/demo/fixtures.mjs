@@ -74,10 +74,16 @@ export function installDemo(options = {}) {
       }
       case "inspect_video": {
         await wait(options.analysisDelay ?? 850);
+        if (scenario === "youtube-sign-in") {
+          throw "YouTube требует входа для этой загрузки. Ролик можно открыть в приложении YouTube.";
+        }
         if (args.url.includes("error")) throw new Error(networkError);
         const audio = args.url.includes("audio");
         return { id: "workshop", url: args.url, title, channel, duration: 96, thumbnail, heights: audio ? [] : [2160, 1080, 720], views: null, platform: audio ? "SoundCloud" : "YouTube", hasVideo: !audio, hasAudio: true, subtitles: ["ru", "en"] };
       }
+      case "open_youtube_app":
+        if (scenario === "youtube-sign-in") window.dispatchEvent(new CustomEvent("demo-youtube-open", { detail: args.url }));
+        return;
       case "start_download": {
         const job = { id: crypto.randomUUID(), request: args.request, progress: 0, status: "queued", speed: null, eta: null, file: null, error: null, created: Date.now() };
         void download(job);

@@ -116,6 +116,8 @@ export default function MediaEditor({
   const [volume, setVolume] = useState(0.8);
   const [speed, setSpeed] = useState("1");
   const [loop, setLoop] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [viewOffset, setViewOffset] = useState(0);
   const [clickMode, setClickMode] = useState<"seek" | "start" | "end">("seek");
   const [dragging, setDragging] = useState<"seek" | "start" | "end" | null>(
     null,
@@ -131,6 +133,13 @@ export default function MediaEditor({
   const waveformId = useId().replace(/:/g, "");
   const total = Math.max(0.1, preview?.duration || source.duration || 0.1);
   const range = clip || { start: 0, end: total };
+  const viewDuration = total / zoom;
+  const maxOffset = total - viewDuration;
+  const viewStart = viewOffset * maxOffset;
+  const viewEnd = viewStart + viewDuration;
+  const percent = (time: number) => (time - viewStart) / viewDuration * 100;
+  const visiblePercent = (time: number) => Math.max(0, Math.min(100, percent(time)));
+  const inView = (time: number) => time >= viewStart - 1e-6 && time <= viewEnd + 1e-6;
   clipRef.current = clip;
   loopRef.current = loop;
 
@@ -210,10 +219,11 @@ export default function MediaEditor({
     setPending(false);
     setProgress(null);
   }
-  function seek(value: number) {
+  function seek(value: number, reveal = false) {
     const seconds = Math.max(0, Math.min(value, total));
     setCurrent(seconds);
     if (media.current) media.current.currentTime = seconds;
+    if (reveal) revealTime(seconds);
   }
   async function togglePlayback() {
     if (!media.current || !preview) return;
@@ -248,7 +258,7 @@ export default function MediaEditor({
       }
     } else setCurrent(time);
   }
-  function boundary(which: "start" | "end", value: number) {
+  function boundary(which: "start" | "end", value: number, reveal = true) {
     const next = setBoundary(
       clipRef.current || { start: 0, end: total },
       which,
@@ -256,12 +266,29 @@ export default function MediaEditor({
       total,
     );
     onClipChange?.(next);
+    if (reveal) revealTime(next[which]);
   }
   function position(event: React.PointerEvent<HTMLElement>) {
     const rect = timeline.current!.getBoundingClientRect();
-    return (
-      Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * total
-    );
+    return viewStart + Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * viewDuration;
+  }
+  function zoomTo(next: number) {
+    const duration = total / next;
+    const center = inView(current) ? current : viewStart + viewDuration / 2;
+    const max = total - duration;
+    setViewOffset(max ? Math.max(0, Math.min(1, (center - duration / 2) / max)) : 0);
+    setZoom(next);
+  }
+  function revealTime(seconds: number) {
+    if (maxOffset && !inView(seconds)) {
+      setViewOffset(Math.max(0, Math.min(1, (seconds - viewDuration / 2) / maxOffset)));
+    }
+  }
+  function dragBoundary(which: "start" | "end", value: number) {
+    const distance = 8 / timeline.current!.getBoundingClientRect().width * viewDuration;
+    const limits = which === "start" ? [0, range.end - 0.1] : [range.start + 0.1, total];
+    const snap = limits.find((limit) => inView(limit) && Math.abs(value - limit) <= distance);
+    boundary(which, snap ?? value, false);
   }
   function drag(
     event: React.PointerEvent<HTMLElement>,
@@ -274,13 +301,13 @@ export default function MediaEditor({
     setDragging(mode);
     const value = position(event);
     if (mode === "seek") seek(value);
-    else boundary(mode, value);
+    else dragBoundary(mode, value);
   }
   function move(event: React.PointerEvent<HTMLElement>) {
     if (!dragging) return;
     const value = position(event);
     if (dragging === "seek") seek(value);
-    else boundary(dragging, value);
+    else dragBoundary(dragging, value);
   }
   const waveform =
     preview?.peaks
@@ -456,6 +483,15 @@ export default function MediaEditor({
       <div className="editor-body">
         <div className="timeline-topline">
           <span>{clip ? t("Сохранится выделенная часть") : t("Шкала времени")}</span>
+          <div className="timeline-zoom" role="group" aria-label={t("Масштаб шкалы времени")}>
+            <button type="button" className="icon-button" disabled={zoom === 1}
+              aria-label={t("Уменьшить масштаб шкалы")}
+              data-tooltip={t("Уменьшить масштаб шкалы")} onClick={() => zoomTo(zoom / 2)}>−</button>
+            <span aria-live="polite">{zoom}×</span>
+            <button type="button" className="icon-button" disabled={zoom === 8}
+              aria-label={t("Увеличить масштаб шкалы")}
+              data-tooltip={t("Увеличить масштаб шкалы")} onClick={() => zoomTo(zoom * 2)}>+</button>
+          </div>
           {clip && (
             <div className="click-modes">
               <span>{t("Клик:")}</span>
@@ -490,16 +526,16 @@ export default function MediaEditor({
         >
           <div className="timeline-grid" />
           {sponsorSegments.map(({ segment: [start, end], category }, index) => {
-            if (start >= total) return null;
+            if (start >= viewEnd || end <= viewStart) return null;
             const label = t(category === "intro" ? "Интро" : "Реклама");
             return <span key={index} className="sponsor-range" role="img"
               aria-label={`${label} ${timecode(start)}–${timecode(end)}`}
-              style={{ left: `${start / total * 100}%`, width: `${(Math.min(end, total) - start) / total * 100}%` }} />;
+              style={{ left: `${visiblePercent(start)}%`, width: `${visiblePercent(end) - visiblePercent(start)}%` }} />;
           })}
           {preview ? (
             <svg
               className="waveform"
-              viewBox="0 0 1200 140"
+              viewBox={`${viewStart / total * 1200} 0 ${1200 / zoom} 140`}
               preserveAspectRatio="none"
               aria-label={t("Звуковая волна")}
             >
@@ -513,11 +549,12 @@ export default function MediaEditor({
                   />
                 </clipPath>
               </defs>
-              <path className="wave-dim" d={waveform} strokeWidth="1" />
+              <path className="wave-dim" d={waveform} strokeWidth="1" vectorEffect="non-scaling-stroke" />
               <path
                 d={waveform}
                 className="wave-on"
                 strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
                 clipPath={`url(#${waveformId})`}
               />
             </svg>
@@ -534,28 +571,28 @@ export default function MediaEditor({
             <>
               <div
                 className="trim-mask left"
-                style={{ width: `${(range.start / total) * 100}%` }}
+                style={{ width: `${visiblePercent(range.start)}%` }}
               />
               <div
                 className="trim-mask right"
-                style={{ width: `${(1 - range.end / total) * 100}%` }}
+                style={{ width: `${100 - visiblePercent(range.end)}%` }}
               />
               <div
                 className="trim-selection"
                 style={{
-                  left: `${(range.start / total) * 100}%`,
-                  width: `${((range.end - range.start) / total) * 100}%`,
+                  left: `${visiblePercent(range.start)}%`,
+                  width: `${visiblePercent(range.end) - visiblePercent(range.start)}%`,
                 }}
               />
-              <span
+              {range.end > viewStart && range.start < viewEnd && <span
                 className="selection-length"
                 style={{
-                  left: `${((range.start + range.end) / 2 / total) * 100}%`,
+                  left: `${(visiblePercent(range.start) + visiblePercent(range.end)) / 2}%`,
                 }}
               >
                 {timecode(range.end - range.start)}
-              </span>
-              {(["start", "end"] as const).map((which) => (
+              </span>}
+              {(["start", "end"] as const).filter((which) => inView(range[which])).map((which) => (
                 <button
                   key={which}
                   type="button"
@@ -568,7 +605,7 @@ export default function MediaEditor({
                   aria-valuenow={range[which]}
                   aria-valuetext={timecode(range[which])}
                   className={`trim-handle ${which}`}
-                  style={{ left: `${(range[which] / total) * 100}%` }}
+                  style={{ left: `${visiblePercent(range[which])}%` }}
                   onPointerDown={(event) => drag(event, which)}
                   onPointerMove={move}
                   onPointerUp={() => setDragging(null)}
@@ -601,9 +638,9 @@ export default function MediaEditor({
               ))}
             </>
           )}
-          <button
+          {inView(current) && <button
             className="playhead"
-            style={{ left: `${(current / total) * 100}%` }}
+            style={{ left: `${visiblePercent(current)}%` }}
             onPointerDown={(event) => drag(event, "seek")}
             onPointerMove={move}
             onPointerUp={() => setDragging(null)}
@@ -616,19 +653,26 @@ export default function MediaEditor({
             onKeyDown={(event) => {
               if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                 event.preventDefault();
-                seek(current + (event.key === "ArrowLeft" ? -1 : 1));
+                seek(current + (event.key === "ArrowLeft" ? -1 : 1), true);
               }
             }}
           >
             <i />
-          </button>
+          </button>}
         </div>
         {sponsorSegments.length > 0 && <p className="sponsor-legend">{t("Отметки SponsorBlock на исходной дорожке")}</p>}
         <div className="timeline-ticks">
           {Array.from({ length: 5 }, (_, i) => (
-            <span key={i}>{timecode((i / 4) * total)}</span>
+            <span key={i}>{timecode(viewStart + i / 4 * viewDuration)}</span>
           ))}
         </div>
+        {zoom > 1 && (
+          <input className="custom-range timeline-pan" type="range" min="0" max="1" step="0.001"
+            value={viewOffset} onChange={(event) => setViewOffset(event.currentTarget.valueAsNumber)}
+            aria-label={t("Сдвинуть видимую часть шкалы")}
+            aria-valuetext={`${timecode(viewStart)}–${timecode(viewEnd)}`}
+            style={{ "--range-progress": `${viewOffset * 100}%` } as React.CSSProperties} />
+        )}
         <div className="player-controls">
           <button
             className="player-play"
@@ -740,7 +784,7 @@ export default function MediaEditor({
                 className="text-button"
                 onClick={() => {
                   onClipChange({ start: 0, end: total });
-                  seek(0);
+                  seek(0, true);
                 }}
               >
                 <RotateCcw size={13} />

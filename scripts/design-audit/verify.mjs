@@ -77,6 +77,17 @@ try {
     await page.locator(".credits-modal").waitFor();
     await page.locator(".credits-modal button[data-initial-focus]").tap();
     await page.locator(".credits-modal").waitFor({ state: "detached" });
+    if (theme === "dark") {
+      const signIn = await openDemo(phone, app, { scenario: "youtube-sign-in" });
+      const url = "https://youtu.be/jNQXAC9IVRw";
+      await signIn.locator(".url-input input").fill(url);
+      await signIn.locator(".analyze-button").click();
+      await signIn.evaluate(() => {
+        window.addEventListener("demo-youtube-open", (event) => { window.openedYouTube = event.detail; }, { once: true });
+      });
+      await signIn.getByRole("button", { name: "Открыть в приложении YouTube" }).click();
+      assert.equal(await signIn.evaluate(() => window.openedYouTube), url);
+    }
     await phone.close();
   }
   console.log("Android layout, language switch geometry and triple-tap credits verified at 125%");
@@ -105,8 +116,21 @@ try {
     element.matches(":focus-visible") && Number.parseFloat(getComputedStyle(element).outlineWidth) >= 1));
   const animation = await page.locator(".trim-handle.start").evaluate((element) => Number.parseFloat(getComputedStyle(element).animationDuration));
   assert.ok(animation < 0.001);
+  const ticks = page.locator(".timeline-ticks span");
+  assert.equal(await ticks.last().textContent(), "01:36.0");
+  const zoomIn = page.getByRole("button", { name: "Увеличить масштаб шкалы" });
+  await zoomIn.click();
+  assert.equal(await ticks.last().textContent(), "00:48.0");
+  await page.getByRole("slider", { name: "Сдвинуть видимую часть шкалы" }).press("End");
+  assert.equal(await ticks.first().textContent(), "00:48.0");
+  const track = await page.locator(".waveform-timeline").boundingBox();
+  await page.mouse.click(track.x + track.width / 2, track.y + track.height / 2);
+  assert.ok(Math.abs(Number(await page.locator(".playhead").getAttribute("aria-valuenow")) - 72) < 0.5);
+  await page.getByRole("button", { name: "Уменьшить масштаб шкалы" }).click();
+  assert.equal(await ticks.first().textContent(), "00:00.0");
+  assert.equal(await ticks.last().textContent(), "01:36.0");
   await test.close();
-  console.log("Drop and keyboard trim verified with 4× CPU throttling and reduced motion");
+  console.log("Drop, keyboard trim, timeline zoom and pointer mapping verified with 4× CPU throttling and reduced motion");
 } finally {
   await browser.close();
   server.close();

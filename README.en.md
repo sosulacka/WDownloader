@@ -29,7 +29,7 @@ Windows 10/11 x64 · no administrator rights needed · v0.2.5 installer ≈ 11.6
 
 ## What it looks like
 
-**Preview and trim** by dragging the waveform handles or entering timecodes. [Trim demo](docs/assets/demo/trim.gif)
+**Preview and trim** by zooming into the waveform up to 8×, dragging its handles or entering timecodes. [Trim demo](docs/assets/demo/trim.gif)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/trim-dark-en.png">
@@ -78,12 +78,16 @@ Windows 10/11 x64 · no administrator rights needed · v0.2.5 installer ≈ 11.6
 2. Open the installer, choose a folder and select **Install**. If SmartScreen appears, verify that the file came from the project's release and compare its SHA-256 with `SHA256SUMS.txt`. Windows may offer **More info → Run anyway** for a verified file.
 3. On first launch, Wdownloader downloads yt-dlp, FFmpeg and Deno from their providers' repositories. [Installer demo](docs/assets/demo/installer.gif) · [First-launch demo](docs/assets/demo/first-run.gif)
 
+For a recent build from `main`, open the latest successful run and download `windows-x64` from **Artifacts**. [Windows builds](https://github.com/sosulacka/WDownloader/actions/workflows/windows.yml?query=branch%3Amain+is%3Asuccess)
+
 > [!NOTE]
 > Wdownloader handles individual videos, completed streams and tracks. Playlists and live streams are unsupported. Resolution is an upper limit. YouTube may require sign-in or restrict access by IP address or region. The Windows app can connect your YouTube session in Settings for permitted downloads.
 
 ## Android
 
 The [android](android/) directory contains the Android 10+ port with the shared Rust engine and Wdownloader interface. It handles shared links, saves files to **Downloads / Wdownloader**, and keeps history on your device. See the [Android guide](android/README.md) for builds, debug APKs and supported features.
+
+If YouTube asks you to sign in while analyzing a link, **Open in the YouTube app** tries the installed YouTube app first. The ARM64 APK is in the `wdownloader-android-arm64-debug` artifact of the latest successful build. [Android builds](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess)
 
 ## Development
 
