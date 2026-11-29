@@ -264,13 +264,13 @@
   min-height: 56px;
   height: auto;
   gap: var(--space-2);
-  padding: max(var(--space-1), env(safe-area-inset-top)) var(--space-4) var(--space-1);
+  padding: max(var(--space-1), env(safe-area-inset-top)) var(--space-3) var(--space-1);
   border-bottom: 1px solid var(--line-subtle);
 }
 [data-platform="android"] .mobile-wordmark { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
-[data-platform="android"] .mobile-wordmark .wordmark { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); font-weight: 800; }
-[data-platform="android"] .topbar-right { gap: var(--space-1); }
-[data-platform="android"] .topbar .mobile-help { display: inline-flex; width: 40px; min-width: 40px; }
+[data-platform="android"] .mobile-wordmark .wordmark { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: 800; }
+[data-platform="android"] .topbar-right { flex: none; gap: var(--space-1); }
+[data-platform="android"] .topbar .mobile-help { display: inline-flex; width: 36px; min-width: 36px; }
 [data-platform="android"] .theme-flip.button { min-width: 40px; min-height: 40px; padding: 0; }
 [data-platform="android"] :is(.shortcut-hint, .theme-flip-label, .queue-intro kbd) { display: none; }
 [data-platform="android"] .page { padding: var(--space-4) var(--space-4) var(--space-7); }

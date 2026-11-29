@@ -5,6 +5,7 @@ export default function LanguageSwitch() {
   const language = useLanguage();
   return (
     <Segmented
+      className="language-switch"
       label={t("Язык интерфейса")}
       value={language}
       onChange={setLanguage}

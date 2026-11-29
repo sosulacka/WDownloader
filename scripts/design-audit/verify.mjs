@@ -56,9 +56,30 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--browser-zoom")), "1.25");
     const inside = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     assert.equal(inside, true);
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const language = page.locator(".topbar .language-switch");
+    const ru = language.getByRole("button", { name: "RU", exact: true });
+    const en = language.getByRole("button", { name: "EN", exact: true });
+    const before = [await ru.boundingBox(), await en.boundingBox()];
+    assert.equal(before[0].y, before[1].y);
+    assert.ok(Math.abs(before[0].width - before[1].width) < 1);
+    await en.tap();
+    assert.equal(await en.getAttribute("aria-pressed"), "true");
+    assert.deepEqual([await ru.boundingBox(), await en.boundingBox()], before);
+    await ru.tap();
+
+    const logo = page.locator(".mobile-wordmark .brand-logo");
+    const bounds = await logo.boundingBox();
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    for (let count = 0; count < 3; count++) await page.touchscreen.tap(x, y);
+    await page.locator(".credits-modal").waitFor();
+    await page.locator(".credits-modal button[data-initial-focus]").tap();
+    await page.locator(".credits-modal").waitFor({ state: "detached" });
     await phone.close();
   }
-  console.log("Android layout verified in both themes and at 125%");
+  console.log("Android layout, language switch geometry and triple-tap credits verified at 125%");
 
   const test = await browser.newContext({ viewport: { width: 880, height: 600 }, reducedMotion: "reduce" });
   const page = await openDemo(test, app, { scale: 85 });

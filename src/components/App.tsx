@@ -6,7 +6,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import Titlebar from "./Titlebar";
-import Logo, { Wordmark } from "./Logo";
+import { BrandButton, Wordmark } from "./Logo";
 import Sidebar from "./Sidebar";
 import LanguageSwitch from "./LanguageSwitch";
 import LegalDocuments from "./LegalDocuments";
@@ -301,6 +301,10 @@ function Workspace() {
     });
     return () => { current = false; };
   }, [sponsorBlock, video]);
+
+  useEffect(() => {
+    if (mobile && desktop) void invoke("set_system_bars", { dark }).catch(() => {});
+  }, [mobile, desktop, dark]);
 
   useEffect(() => {
     if (!mobile || !desktop) return;
@@ -624,7 +628,7 @@ function Workspace() {
         />
         <div className="main-shell" ref={mainRef}>
           <header className="topbar">
-            <div className="mobile-wordmark"><Logo size={28} /><Wordmark /></div>
+            <div className="mobile-wordmark"><BrandButton size={28} onSecret={() => setShowCredits(true)} /><Wordmark /></div>
             <div className="topbar-right">
               <button className="icon-button mobile-help" aria-label={t("Как это работает")} onClick={() => setShowHelp(true)}><Info size={18} /></button>
               <LanguageSwitch />

@@ -1,6 +1,5 @@
 import { t } from "../lib/i18n";
-import { useEffect, useRef, useState } from "react";
-import Logo, { Wordmark } from "./Logo";
+import { BrandButton, Wordmark } from "./Logo";
 import {
   Clock,
   Download,
@@ -35,38 +34,10 @@ export default function Sidebar({
   onHelp,
   onSecret,
 }: Props) {
-  // Три быстрых клика открывают пасхалку.
-  const [clicks, setClicks] = useState(0);
-  const tapCount = useRef(0);
-  const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(tapTimer.current), []);
-  function tap() {
-    clearTimeout(tapTimer.current);
-    tapCount.current += 1;
-    if (tapCount.current >= 3) {
-      tapCount.current = 0;
-      setClicks(0);
-      onSecret();
-      return;
-    }
-    setClicks(tapCount.current);
-    tapTimer.current = setTimeout(() => {
-      tapCount.current = 0;
-      setClicks(0);
-    }, 600);
-  }
-
   return (
     <aside className="sidebar">
       <div className="brand">
-        <button
-          type="button"
-          className={`brand-logo ${clicks ? `tap-${clicks}` : ""}`}
-          aria-label="Wdownloader"
-          onClick={tap}
-        >
-          <Logo size={32} />
-        </button>
+        <BrandButton onSecret={onSecret} />
         <Wordmark />
       </div>
       <nav className="nav" aria-label={t("Основная навигация")}>

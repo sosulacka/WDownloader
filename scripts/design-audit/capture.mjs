@@ -60,7 +60,7 @@ async function desktop({ width, theme, scale }) {
   await page.locator(".side-link").last().click();
   await shot(page, "help");
   await page.keyboard.press("Escape");
-  await page.locator(".brand-logo").click({ clickCount: 3 });
+  await page.locator(".brand .brand-logo").click({ clickCount: 3 });
   await shot(page, "credits");
   await page.keyboard.press("Escape");
   await page.locator(".nav-item").nth(1).click();

@@ -1,6 +1,8 @@
 /* ---------- Пасхалка: тройной клик по логотипу ---------- */
 .brand-logo {
   display: flex;
+  flex: none;
+  touch-action: manipulation;
   border-radius: var(--r-md);
   transition: transform var(--dur-base) var(--spring);
 }
@@ -16,6 +18,6 @@
 }
 
 .credits-modal {
-  width: 450px;
+  width: min(450px, 100%);
   padding: 36px 34px 30px;
 }

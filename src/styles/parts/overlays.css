@@ -118,6 +118,7 @@
   z-index: 80;
   padding: 32px;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   background: var(--backdrop);
   animation: fade var(--dur-base);

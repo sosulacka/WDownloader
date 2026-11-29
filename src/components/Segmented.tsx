@@ -6,6 +6,7 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   options: readonly (readonly [T, React.ReactNode])[];
   size?: "sm" | "md";
+  className?: string;
 };
 
 export default function Segmented<T extends string>({
@@ -14,12 +15,13 @@ export default function Segmented<T extends string>({
   onChange,
   options,
   size = "md",
+  className,
 }: Props<T>) {
   useLanguage();
 
   return (
     <div
-      className={`segmented ${size}`}
+      className={["segmented", size, className].filter(Boolean).join(" ")}
       role="group"
       aria-label={t(label)}
     >

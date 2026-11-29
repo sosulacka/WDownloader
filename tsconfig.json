@@ -2,5 +2,5 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "react" },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "dist-installer", "node_modules", "src-tauri/target", "installer"]
+  "exclude": ["dist", "dist-installer", "node_modules", "android/build", "src-tauri/gen/android", "src-tauri/target", "installer"]
 }

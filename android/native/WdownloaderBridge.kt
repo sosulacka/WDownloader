@@ -35,6 +35,11 @@ internal class LinkArgs {
     lateinit var url: String
 }
 
+@InvokeArg
+internal class ThemeArgs {
+    var dark: Boolean = true
+}
+
 @TauriPlugin
 class WdownloaderBridge(private val host: Activity) : Plugin(host) {
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -137,6 +142,15 @@ class WdownloaderBridge(private val host: Activity) : Plugin(host) {
             invoke.resolve()
         } catch (error: Exception) {
             invoke.reject(error.localizedMessage ?: "Browser is unavailable")
+        }
+    }
+
+    @Command
+    fun systemBars(invoke: Invoke) {
+        val dark = invoke.parseArgs(ThemeArgs::class.java).dark
+        host.runOnUiThread {
+            (host as MainActivity).applySystemTheme(dark)
+            invoke.resolve()
         }
     }
 

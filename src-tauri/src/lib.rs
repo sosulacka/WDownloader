@@ -963,6 +963,8 @@ pub fn run() {
             android::read_clipboard,
             #[cfg(target_os = "android")]
             android::write_clipboard,
+            #[cfg(target_os = "android")]
+            android::set_system_bars,
             youtube_session::youtube_session_connected,
             youtube_session::import_youtube_session,
             youtube_session::clear_youtube_session,

@@ -187,3 +187,8 @@ pub(super) async fn read_clipboard(app: tauri::AppHandle) -> Result<String, Stri
 pub(super) async fn write_clipboard(app: tauri::AppHandle, text: String) -> Result<(), String> {
     call::<Value>(&app, "writeClipboard", serde_json::json!({ "url": text })).map(|_| ())
 }
+
+#[tauri::command]
+pub(super) async fn set_system_bars(app: tauri::AppHandle, dark: bool) -> Result<(), String> {
+    call::<Value>(&app, "systemBars", serde_json::json!({ "dark": dark })).map(|_| ())
+}

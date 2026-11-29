@@ -1,17 +1,14 @@
 .github/README.md
 .github/workflows/android.yml
 .gitignore
-README.en.md
-README.md
 android/.gitignore
-android/README.md
 android/build.mjs
 android/native/MainActivity.kt
 android/native/WdownloaderBridge.kt
+android/README.md
 design/banner/index.html
 design/banner/render.mjs
 design/banner/style.css
-docs/DEVELOPMENT.md
 docs/assets/banner/banner-dark-en.png
 docs/assets/banner/banner-dark-ru.png
 docs/assets/banner/banner-light-en.png
@@ -59,8 +56,6 @@ docs/assets/screens/trim-dark-en.png
 docs/assets/screens/trim-dark-ru.png
 docs/assets/screens/trim-light-en.png
 docs/assets/screens/trim-light-ru.png
-docs/design-audit/FILES.txt
-docs/design-audit/SUMMARY.md
 docs/design-audit/after/analysis-audio-dark-1000-100.png
 docs/design-audit/after/analysis-audio-dark-1000-125.png
 docs/design-audit/after/analysis-audio-dark-1000-85.png
@@ -1273,8 +1268,11 @@ docs/design-audit/before/trim-light-820-85.png
 docs/design-audit/before/trim-light-880-100.png
 docs/design-audit/before/trim-light-880-125.png
 docs/design-audit/before/trim-light-880-85.png
+docs/design-audit/FILES.txt
 docs/design-audit/references.md
 docs/design-audit/report.md
+docs/design-audit/SUMMARY.md
+docs/DEVELOPMENT.md
 installer/build.rs
 installer/tauri.conf.json
 installer/ui/app.js
@@ -1289,6 +1287,8 @@ legal/terms.md
 package-lock.json
 package.json
 public/theme-init.js
+README.en.md
+README.md
 scripts/demo/fixtures.mjs
 scripts/demo/record.mjs
 scripts/design-audit/browser.mjs
@@ -1308,8 +1308,10 @@ src/components/App.tsx
 src/components/DownloadPanel.tsx
 src/components/Feedback.tsx
 src/components/JobList.tsx
+src/components/LanguageSwitch.tsx
 src/components/LegalDocuments.tsx
 src/components/Logo.tsx
+src/components/Segmented.tsx
 src/components/SettingsPage.tsx
 src/components/Sidebar.tsx
 src/components/Titlebar.tsx
@@ -1329,3 +1331,4 @@ src/styles/parts/settings.css
 src/styles/shared-controls.css
 src/styles/shared-credits.css
 src/styles/tokens.css
+tsconfig.json
