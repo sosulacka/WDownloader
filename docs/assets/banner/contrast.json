@@ -1,0 +1,74 @@
+{
+  "dark-ru": [
+    {
+      "selector": "h1",
+      "glyphPixels": 18175,
+      "contrast": 15.02
+    },
+    {
+      "selector": "p",
+      "glyphPixels": 7766,
+      "contrast": 10.77
+    }
+  ],
+  "light-ru": [
+    {
+      "selector": "h1",
+      "glyphPixels": 18175,
+      "contrast": 13.88
+    },
+    {
+      "selector": "p",
+      "glyphPixels": 7542,
+      "contrast": 7.29
+    }
+  ],
+  "social-ru": [
+    {
+      "selector": "h1",
+      "glyphPixels": 18175,
+      "contrast": 13.83
+    },
+    {
+      "selector": "p",
+      "glyphPixels": 7766,
+      "contrast": 9.91
+    }
+  ],
+  "dark-en": [
+    {
+      "selector": "h1",
+      "glyphPixels": 18175,
+      "contrast": 15.02
+    },
+    {
+      "selector": "p",
+      "glyphPixels": 8277,
+      "contrast": 10.77
+    }
+  ],
+  "light-en": [
+    {
+      "selector": "h1",
+      "glyphPixels": 18175,
+      "contrast": 13.88
+    },
+    {
+      "selector": "p",
+      "glyphPixels": 8037,
+      "contrast": 7.29
+    }
+  ],
+  "social-en": [
+    {
+      "selector": "h1",
+      "glyphPixels": 18175,
+      "contrast": 13.83
+    },
+    {
+      "selector": "p",
+      "glyphPixels": 8277,
+      "contrast": 9.91
+    }
+  ]
+}
