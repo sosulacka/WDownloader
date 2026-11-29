@@ -157,19 +157,20 @@ async function record(browser, server, name, theme) {
     await scenes[name](page, async () => { await pause(page, 130); await writeFile(path + ".png", Buffer.from(frames.at(-1).data, "base64")); });
     await pause(page, 750);
     await cdp.send("Page.stopScreencast");
-    if (frames.length < 2) throw new Error("Incomplete recording " + filename);
-    const elapsed = Math.min(11.9, frames.at(-1).time - frames[0].time + 0.7);
-    const chosen = frames.filter((frame) => frame.time - frames[0].time < elapsed);
-    const frameFiles = chosen.map((_, i) => "frame-" + String(i).padStart(4, "0") + ".png");
-    await Promise.all(chosen.map(({ data }, index) => writeFile(join(directory, frameFiles[index]), Buffer.from(data, "base64"))));
-    const script = chosen.flatMap(({ time }, index) => [
+    const recording = frames.slice();
+    if (recording.length < 2) throw new Error("Incomplete recording " + filename);
+    const duration = recording.at(-1).time - recording[0].time + 0.7;
+    const elapsed = Math.min(11.9, duration);
+    const frameFiles = recording.map((_, i) => "frame-" + String(i).padStart(4, "0") + ".png");
+    await Promise.all(recording.map(({ data }, index) => writeFile(join(directory, frameFiles[index]), Buffer.from(data, "base64"))));
+    const script = recording.flatMap(({ time }, index) => [
       "file '" + frameFiles[index] + "'",
-      "duration " + Math.max(.016, chosen[index + 1] ? chosen[index + 1].time - time : 0.7).toFixed(4),
+      "duration " + Math.max(.016, recording[index + 1] ? recording[index + 1].time - time : 0.7).toFixed(4),
     ]);
     script.push("file '" + frameFiles.at(-1) + "'");
     await writeFile(join(directory, "frames.txt"), ["ffconcat version 1.0", ...script].join("\n"));
     const input = ["-f", "concat", "-safe", "0", "-i", join(directory, "frames.txt")];
-    const filter = "fps=24,scale=1100:-2:flags=lanczos,fade=in:0:6,fade=out:st=" + Math.max(0, elapsed - .3).toFixed(2) + ":d=0.28";
+    const filter = "setpts=" + (elapsed / duration).toFixed(6) + "*PTS,fps=24,scale=1100:-2:flags=lanczos,fade=in:0:6,fade=out:st=" + Math.max(0, elapsed - .3).toFixed(2) + ":d=0.28";
     const palette = join(directory, "palette.png");
     for (const colors of [112, 80, 56, 32]) {
       await encode([...input, "-t", elapsed.toFixed(2), "-vf", filter + ",palettegen=max_colors=" + colors + ":stats_mode=diff", "-frames:v", "1", "-update", "1", palette]);

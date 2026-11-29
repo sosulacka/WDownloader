@@ -19,6 +19,8 @@
 
 Windows 10/11 x64 · права администратора не нужны
 
+Сборки 3.0.0 из `main` доступны в GitHub Actions. [Windows](https://github.com/sosulacka/WDownloader/actions/workflows/windows.yml?query=branch%3Amain+is%3Asuccess) · [Android](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess)
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/demo/hero.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/demo/hero-light.gif">
