@@ -4,7 +4,7 @@
   "version": "0.2.5",
   "identifier": "com.wdownloader.setup",
   "build": {
-    "frontendDist": "ui"
+    "frontendDist": "target/wd-ui"
   },
   "app": {
     "withGlobalTauri": true,

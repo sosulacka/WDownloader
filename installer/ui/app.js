@@ -83,6 +83,8 @@ listen("progress", ({ payload }) => {
 
 async function install() {
   error("setup-error", "");
+  error("install-error", "");
+  $("copy-error").textContent = t("Копировать лог");
   setBusy(true);
   show("progress");
   try {
@@ -102,8 +104,8 @@ async function install() {
     show("done");
   } catch (e) {
     setBusy(false);
-    error("setup-error", String(e));
-    show("setup");
+    error("install-error", String(e));
+    show("error");
   }
 }
 
@@ -139,7 +141,7 @@ function paintThemeButton() {
   icon.style.animation = "";
   const label = t(dark ? "Светлая тема" : "Тёмная тема");
   $("theme").setAttribute("aria-label", label);
-  $("theme-label").textContent = label;
+  $("theme").title = label;
 }
 
 function renderLanguage() {
@@ -199,7 +201,7 @@ function applyTheme(next) {
 // Новая тема расходится кругом от кнопки, как в приложении.
 $("theme").addEventListener("click", (event) => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = document.documentElement.dataset.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || reduced) {
     applyTheme(next);
     return;
@@ -243,10 +245,12 @@ function closeCredits() {
   const box = $("credits");
   if (box.hidden) return;
   box.classList.add("closing");
+  const reduced = document.documentElement.dataset.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(() => {
     box.hidden = true;
     box.classList.remove("closing");
-  }, 180);
+    $("logo").focus();
+  }, reduced ? 0 : 200);
 }
 $("logo").addEventListener("click", () => {
   clearTimeout(tapTimer);
@@ -266,7 +270,11 @@ $("logo").addEventListener("click", () => {
 });
 $("credits").addEventListener("click", (e) => e.target === $("credits") && closeCredits());
 $("credits-close").addEventListener("click", closeCredits);
-document.addEventListener("keydown", (e) => e.key === "Escape" && closeCredits());
+document.addEventListener("keydown", (event) => {
+  if ($("credits").hidden) return;
+  if (event.key === "Escape") closeCredits();
+  if (event.key === "Tab") { event.preventDefault(); $("credits-close").focus(); }
+});
 
 $("minimize").addEventListener("click", () => win.minimize());
 $("close").addEventListener("click", () => !busy && invoke("quit", { cleanup: false }));
@@ -279,6 +287,19 @@ $("folder").addEventListener("click", async () => {
   }
 });
 $("install").addEventListener("click", install);
+$("retry").addEventListener("click", install);
+$("copy-error").addEventListener("click", async () => {
+  const button = $("copy-error");
+  try {
+    await navigator.clipboard.writeText($("install-error").textContent);
+    button.textContent = t("Скопировано");
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($("install-error"));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  }
+});
 $("uninstall").addEventListener("click", uninstall);
 $("finish").addEventListener("click", async () => {
   if (mode === "install" && finishLaunch)
