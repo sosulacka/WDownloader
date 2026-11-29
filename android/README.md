@@ -14,7 +14,7 @@ rustup target add aarch64-linux-android
 npm run android:build
 ```
 
-Скрипт подготовит проект Tauri в `src-tauri/gen/android/`, соберёт ARM64 debug APK и напечатает путь. Gradle-проект генерируется из версии Tauri в lockfile. После первой сборки откройте `src-tauri/gen/android/` в Android Studio. При отказе Windows создавать симлинк скрипт копирует уже собранную библиотеку и запускает Gradle для ARM64 debug. Иконки генерируются из `src-tauri/icons/icon.png`.
+Скрипт подготовит проект Tauri в `src-tauri/gen/android/`, соберёт ARM64 debug APK и напечатает путь. Gradle-проект генерируется из версии Tauri в lockfile. После первой сборки откройте `src-tauri/gen/android/` в Android Studio. При отказе Windows создавать симлинк скрипт копирует уже собранную библиотеку и запускает Gradle для ARM64 debug. Адаптивная иконка лаунчера берёт знак и цвет фона из `public/favicon.svg`.
 
 Для дополнительных архитектур установите соответствующие Rust targets и передайте аргументы Tauri. Например, `npm run android:build -- --debug --target aarch64 x86_64 --split-per-abi`. GitHub Actions прикладывает проверочный ARM64 APK к прогонам [Android build](https://github.com/sosulacka/WDownloader/actions/workflows/android.yml).
 

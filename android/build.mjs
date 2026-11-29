@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
+import { writeLauncherIcon } from "./launcher-icon.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const generated = join(root, "src-tauri", "gen", "android");
@@ -27,8 +28,10 @@ if (!existsSync(join(generated, "gradlew"))) {
 }
 const manifest = "app/src/main/AndroidManifest.xml";
 patch(manifest, 'android:icon="@mipmap/ic_launcher"',
-  'android:allowBackup="false"\n        android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"',
+  'android:allowBackup="false"\n        android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher"',
   'android:allowBackup="false"');
+patch(manifest, 'android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@mipmap/ic_launcher"',
+  'android:roundIcon="@mipmap/ic_launcher"');
 patch(manifest, 'android:exported="true">', 'android:exported="true"\n            android:windowSoftInputMode="adjustResize">', "adjustResize");
 patch(manifest, '        </activity>', [
   '            <intent-filter>',
@@ -50,12 +53,7 @@ for (const source of ["MainActivity.kt", "WdownloaderBridge.kt"]) {
   copyFileSync(join(root, "android", "native", source), join(packageDir, source));
 }
 
-const generatedIcons = join(root, ".tools-cache", "android-brand");
-mkdirSync(generatedIcons, { recursive: true });
-tauri("icon", join(root, "src-tauri", "icons", "icon.png"), "-o", generatedIcons);
-const resources = join(generated, "app", "src", "main", "res");
-cpSync(join(generatedIcons, "android"), resources, { recursive: true });
-patch("app/src/main/res/values/ic_launcher_background.xml", "#FFFFFF", "#AD5039", "#AD5039");
+writeLauncherIcon(join(root, "public", "favicon.svg"), join(generated, "app", "src", "main", "res"));
 
 const requested = process.argv.slice(2);
 if (!requested.includes("--init-only")) {
