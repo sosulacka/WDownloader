@@ -3,6 +3,7 @@ package com.wdownloader.android
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.ContentValues
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
@@ -142,6 +143,28 @@ class WdownloaderBridge(private val host: Activity) : Plugin(host) {
             invoke.resolve()
         } catch (error: Exception) {
             invoke.reject(error.localizedMessage ?: "Browser is unavailable")
+        }
+    }
+
+    @Command
+    fun openYoutube(invoke: Invoke) {
+        val uri = Uri.parse(invoke.parseArgs(LinkArgs::class.java).url)
+        if (uri.scheme != "https" || uri.host != "www.youtube.com" || uri.path != "/watch") {
+            invoke.reject("Нужна ссылка на YouTube.")
+            return
+        }
+        host.runOnUiThread {
+            val intent = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+            try {
+                try {
+                    host.startActivity(Intent(intent).setPackage("com.google.android.youtube"))
+                } catch (_: ActivityNotFoundException) {
+                    host.startActivity(intent)
+                }
+                invoke.resolve()
+            } catch (_: ActivityNotFoundException) {
+                invoke.reject("Не удалось открыть ссылку YouTube.")
+            }
         }
     }
 

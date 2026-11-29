@@ -43,6 +43,7 @@ type Props = {
   onDismissError: () => void;
   onRetry: () => void;
   onOpenBrowser: () => void;
+  onOpenYoutube: () => void;
   onLogin: () => void;
   prefs: Prefs;
   kind: Kind;
@@ -95,6 +96,7 @@ export default function DownloadPanel(props: Props) {
     error: "Не удалось показать отметки SponsorBlock.",
   };
   const sponsorHint = clip ? "SponsorBlock доступен при сохранении целиком." : sponsorHints[props.sponsorStatus];
+  const youtubeSignIn = /YouTube.*(?:не бот|вход|sign[ -]in|not a bot)/i.test(props.error);
 
   return (
     <section className="card download-panel" data-has-media={video ? "" : undefined} aria-label={t("Новая загрузка")}>
@@ -155,9 +157,9 @@ export default function DownloadPanel(props: Props) {
             <span>{t(props.error)}</span>
             {props.desktop && props.url.trim() && (
               <div className="inline-error-actions">
-                {!props.mobile && /YouTube.*(?:не бот|вход|sign in|not a bot)/i.test(props.error) && (
-                  <button type="button" className="button primary small" onClick={props.onLogin}>
-                    {t("Войти в YouTube")}
+                {youtubeSignIn && (
+                  <button type="button" className="button primary small" onClick={props.mobile ? props.onOpenYoutube : props.onLogin}>
+                    {t(props.mobile ? "Открыть в приложении YouTube" : "Войти в YouTube")}
                   </button>
                 )}
                 <button type="button" className="button ghost small" onClick={props.onRetry}>

@@ -244,7 +244,7 @@ fn error_message(stderr: &[u8], url: &str) -> String {
             || lower.contains("confirm you’re not a bot"))
     {
         return if cfg!(target_os = "android") {
-            "YouTube требует входа. Откройте ссылку в браузере."
+            "YouTube требует входа для этой загрузки. Ролик можно открыть в приложении YouTube."
         } else {
             "YouTube просит подтвердить, что вы не бот. Войдите в YouTube или импортируйте сессию в настройках."
         }.into();
@@ -965,6 +965,8 @@ pub fn run() {
             android::write_clipboard,
             #[cfg(target_os = "android")]
             android::set_system_bars,
+            #[cfg(target_os = "android")]
+            android::open_youtube_app,
             youtube_session::youtube_session_connected,
             youtube_session::import_youtube_session,
             youtube_session::clear_youtube_session,

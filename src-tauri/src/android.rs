@@ -165,6 +165,15 @@ pub(super) fn open_link(app: &tauri::AppHandle, url: String) -> Result<(), Strin
     call::<Value>(app, "openLink", serde_json::json!({ "url": url })).map(|_| ())
 }
 
+#[tauri::command]
+pub(super) async fn open_youtube_app(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    let url = normalize_url(&url)?;
+    if !is_youtube(&url) {
+        return Err("Нужна ссылка на YouTube.".into());
+    }
+    call::<Value>(&app, "openYoutube", serde_json::json!({ "url": url })).map(|_| ())
+}
+
 #[derive(Deserialize)]
 struct Text {
     text: String,

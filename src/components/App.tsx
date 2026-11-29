@@ -684,6 +684,7 @@ function Workspace() {
                 onDismissError={() => setError("")}
                 onRetry={() => void analyze()}
                 onOpenBrowser={() => void invoke("open_in_browser", { url }).catch((e) => notify(errorText(e), "error"))}
+                onOpenYoutube={() => void invoke("open_youtube_app", { url }).catch((e) => notify(errorText(e), "error"))}
                 onLogin={() => void youtubeLogin()}
                 prefs={prefs}
                 setPrefs={setPrefs}
