@@ -1,4 +1,5 @@
 export default {
+  "Документы обновились. Прокрутите документы до конца, чтобы продолжить.": "The documents have changed. Scroll to the end of the documents to continue.",
   "Условия и конфиденциальность": "Terms and privacy",
   "Прокрутите оба документа до конца, чтобы продолжить.": "Scroll to the end of both documents to continue.",
   "Я принимаю пользовательское соглашение и ознакомился с политикой конфиденциальности.": "I accept the terms of use and acknowledge the privacy policy.",

@@ -49,6 +49,7 @@ import {
   type YtdlpUpdate,
 } from "../lib/types";
 import type { ClipRange } from "../lib/media";
+import revision from "../../legal/revision.txt?raw";
 
 type Toast = { id: number; text: string; tone: "info" | "error" };
 
@@ -68,16 +69,17 @@ const pages: Record<Page, { title: string; text: string }> = {
 };
 
 const legalKey = "wd-legal-accepted";
-const legalRevision = "2026-11-28";
+const legalRevision = revision.trim();
 
 export default function App() {
-  const [accepted, setAccepted] = useState<boolean | null>(null);
+  const [acceptance, setAcceptance] = useState<"loading" | "first" | "previous" | "accepted">("loading");
   useEffect(() => {
     initializeLanguage();
     try {
-      setAccepted(localStorage.getItem(legalKey) === legalRevision);
+      const stored = localStorage.getItem(legalKey);
+      setAcceptance(stored === legalRevision ? "accepted" : stored ? "previous" : "first");
     } catch {
-      setAccepted(false);
+      setAcceptance("first");
     }
   }, []);
   const accept = useCallback(() => {
@@ -86,15 +88,15 @@ export default function App() {
     } catch {
       /* При следующем запуске спросим снова. */
     }
-    setAccepted(true);
+    setAcceptance("accepted");
   }, []);
 
-  if (accepted) return <Workspace />;
+  if (acceptance === "accepted") return <Workspace />;
   return (
     <div className="app-shell legal-shell">
       <Titlebar />
       <main className="legal-start">
-        {accepted === false && <LegalDocuments onAccept={accept} />}
+        {acceptance !== "loading" && <LegalDocuments onAccept={accept} updated={acceptance === "previous"} />}
       </main>
     </div>
   );

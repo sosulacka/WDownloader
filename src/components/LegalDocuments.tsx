@@ -11,7 +11,7 @@ const documents = {
   en: [termsEn, privacyEn],
 };
 
-export default function LegalDocuments({ onAccept }: { onAccept?: () => void }) {
+export default function LegalDocuments({ onAccept, updated }: { onAccept?: () => void; updated?: boolean }) {
   const language = useLanguage();
   const id = useId();
   const scroll = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ export default function LegalDocuments({ onAccept }: { onAccept?: () => void }) 
       <header className="legal-header">
         <div>
           <h2 id={`${id}-title`}>{t("Условия и конфиденциальность")}</h2>
-          {onAccept && <p>{t("Прокрутите оба документа до конца, чтобы продолжить.")}</p>}
+          {onAccept && <p>{t(updated ? "Документы обновились. Прокрутите документы до конца, чтобы продолжить." : "Прокрутите оба документа до конца, чтобы продолжить.")}</p>}
         </div>
         {onAccept && <LanguageSwitch />}
       </header>
